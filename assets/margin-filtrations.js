@@ -34,7 +34,7 @@ function draw(scene, threshold, opacity = 1) {
   ctx.fillStyle = ink;
   for (const [i, j, k, birth] of faces) {
     if (birth > threshold) continue;
-    ctx.globalAlpha = opacity * .11 * appear(threshold, birth);
+    ctx.globalAlpha = opacity * .15 * appear(threshold, birth);
     ctx.beginPath();
     ctx.moveTo(...points[i]);
     ctx.lineTo(...points[j]);
@@ -46,7 +46,7 @@ function draw(scene, threshold, opacity = 1) {
   ctx.strokeStyle = ink;
   for (const [i, j, birth] of edges) {
     if (birth > threshold) continue;
-    ctx.globalAlpha = opacity * .83 * appear(threshold, birth);
+    ctx.globalAlpha = opacity * .92 * appear(threshold, birth);
     ctx.lineWidth = threshold - birth < 9 ? 1.55 : 1.05;
     ctx.beginPath();
     ctx.moveTo(...points[i]);
@@ -54,7 +54,7 @@ function draw(scene, threshold, opacity = 1) {
     ctx.stroke();
   }
 
-  ctx.globalAlpha = opacity;
+  ctx.globalAlpha = 1;
   ctx.lineWidth = 1.25;
   for (const [x, y] of points) {
     ctx.beginPath();
@@ -67,7 +67,7 @@ function draw(scene, threshold, opacity = 1) {
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 720px)');
-const cycle = 16;
+const cycle = 1;
 let pointer = null;
 let frame;
 let start;
@@ -82,17 +82,17 @@ window.addEventListener('blur', () => { pointer = null; });
 
 // Kompleksin tamamı ötelenir; öteleme vektörü daima belirlenen yarıçapın içindedir.
 function float(scene, elapsed, dt) {
-  const radius = narrow.matches ? 10 : 24;
-  const angle = elapsed * .8 + scene.offset;
-  let x = radius * .40 * Math.cos(angle);
-  let y = radius * .32 * Math.sin(elapsed * .63 + scene.offset * 1.4);
+  const radius = narrow.matches ? 24 : 64;
+  const angle = elapsed * 1.05 + scene.offset;
+  let x = radius * .55 * Math.cos(angle);
+  let y = radius * .46 * Math.sin(elapsed * .84 + scene.offset * 1.4);
 
   if (pointer) {
     const box = scene.canvas.getBoundingClientRect();
     const dx = box.x + box.width / 2 - pointer.x;
     const dy = box.y + box.height / 2 - pointer.y;
     const distance = Math.hypot(dx, dy);
-    const range = Math.min(215, box.width * .65 + 55);
+    const range = Math.min(285, box.width * .75 + 85);
     const proximity = clamp((range - distance) / (range * .62));
     const strength = proximity * proximity * (3 - 2 * proximity);
     const direction = distance > .01 ? Math.atan2(dy, dx) : angle;
@@ -100,7 +100,7 @@ function float(scene, elapsed, dt) {
     y = (1 - strength) * y + strength * radius * Math.sin(direction);
   }
 
-  const ease = 1 - Math.exp(-7 * dt);
+  const ease = 1 - Math.exp(-11 * dt);
   scene.x += (x - scene.x) * ease;
   scene.y += (y - scene.y) * ease;
   const scale = Math.min(1, radius / (Math.hypot(scene.x, scene.y) || 1));
@@ -113,15 +113,15 @@ function animate(now) {
   const elapsed = (now - start) / 1000;
   const dt = Math.min(.05, (now - (lastFrame ?? now - 16)) / 1000);
   lastFrame = now;
-  const redraw = now - lastDraw >= 42;
+  const redraw = now - lastDraw >= 16;
   const visible = scenes.filter(scene => scene.canvas.getClientRects().length);
   for (const scene of visible) float(scene, elapsed, dt);
   for (const scene of visible) {
     scene.canvas.style.translate = `${scene.x.toFixed(2)}px ${scene.y.toFixed(2)}px`;
     if (redraw) {
-      const phase = (elapsed + scene.offset / 3) % cycle;
-      const progress = clamp((phase - .65) / 11.3);
-      const opacity = clamp(Math.min(phase / .65, (cycle - phase) / 1.15));
+      const phase = (elapsed + scene.offset * .137) % cycle;
+      const progress = clamp((phase - .04) / .78);
+      const opacity = clamp((cycle - phase) / .12);
       draw(scene, scene.end * progress, opacity);
     }
   }
