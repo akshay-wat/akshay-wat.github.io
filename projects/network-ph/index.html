@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An exploratory persistent-homology study of benign and DoS Hulk network flows in CIC-IDS2017.">
+<title>The shape of network traffic — Akshay Arora</title>
+<style>
+:root {color-scheme:light; --paper:#faf9f6; --ink:#242927; --muted:#646c69; --navy:#283b6e; --rust:#8d3b34; --line:#deded7; --white:#fff}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth; scroll-padding-top:1.2rem}
+body {margin:0; background:var(--paper); color:var(--ink); font:19px/1.7 Georgia,"Times New Roman",serif; -webkit-font-smoothing:antialiased}
+a {color:var(--navy); text-underline-offset:.19em}
+a:focus-visible {outline:2px solid var(--rust);outline-offset:4px}
+.shell {max-width:1120px; margin:auto; padding:0 32px}
+.site-nav {border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; padding:21px 0; font:13px/1.5 system-ui,sans-serif; letter-spacing:.02em}
+.site-nav a {text-decoration:none; color:var(--ink)}
+.site-nav .name {font-weight:600; font-size:15px}
+.links {display:flex; gap:22px; align-items:center}
+.hero {max-width:900px; margin:0 auto; padding:64px 0 38px}
+.kicker {font:600 12px/1.5 system-ui,sans-serif; text-transform:uppercase; letter-spacing:.14em; color:var(--rust)}
+h1 {font-weight:400; font-size:clamp(42px,6.7vw,76px); line-height:1.03; letter-spacing:-.045em; margin:17px 0 23px; max-width:800px}
+.dek {font-size:clamp(20px,2.4vw,25px); line-height:1.49; color:#4e5652; max-width:760px; margin:0 0 24px}
+.byline {font:13px/1.6 system-ui,sans-serif; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap}
+.jump {margin:26px 0 0; display:flex; gap:18px; flex-wrap:wrap; font:13px/1.5 system-ui,sans-serif; padding-top:15px; border-top:1px solid var(--line)}
+.jump a {text-decoration:none}
+article {padding-bottom:65px}
+.prose {max-width:720px; margin:0 auto}
+.prose > p:first-child {margin-top:0}
+h2 {font-weight:400; font-size:clamp(30px,4vw,40px); line-height:1.14; letter-spacing:-.026em; margin:56px 0 18px}
+h3 {font-weight:400; font-size:24px; line-height:1.3; margin:28px 0 12px}
+p {margin:0 0 20px}
+.lead:first-letter {font-size:3.55em; float:left; line-height:.84; margin:.13em .095em 0 0; color:var(--navy)}
+figure {margin:35px auto 39px; max-width:1010px}
+figure img {display:block; width:100%; height:auto; background:white}
+.figure-surface {background:#fff; border:1px solid var(--line); padding:20px 18px 15px}
+figcaption {font:13px/1.65 system-ui,sans-serif; color:var(--muted); max-width:780px; margin:11px auto 0}
+figcaption strong {font-weight:650; color:var(--ink)}
+.narrow {max-width:800px}
+.math {overflow-x:auto; text-align:center; padding:17px 12px; margin:20px 0 24px; border-block:1px solid var(--line); font-size:1.12em}
+math {font-size:1.05em} .math math {margin:auto}
+.math-note {font-size:16px; color:var(--muted)}
+.feature-list {font:15px/1.6 system-ui,sans-serif; margin:25px 0 27px; border-top:1px solid var(--line)}
+.feature-list div {display:flex; gap:15px; padding:9px 0; border-bottom:1px solid var(--line)}
+.feature-list span {min-width:2.5rem; color:var(--muted); font-variant-numeric:tabular-nums}
+.result-grid {display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:28px 0; font-family:system-ui,sans-serif}
+.result {background:white; border:1px solid var(--line); padding:20px 21px 21px; border-top:3px solid var(--navy)}
+.result.attack {border-top-color:var(--rust)}
+.result .label {font-size:12px; text-transform:uppercase; letter-spacing:.075em; color:var(--muted)}
+.result b {font:400 clamp(36px,5.7vw,54px)/1.18 Georgia,serif; display:block; margin:9px 0 6px; color:var(--navy); font-variant-numeric:tabular-nums}
+.result.attack b {color:var(--rust)}
+.result small {display:block; font-size:12px; line-height:1.55; color:var(--muted)}
+.inset {border-left:3px solid var(--rust); margin:30px 0; padding:4px 0 4px 21px; font-size:21px; line-height:1.55; color:#3d4540}
+.explorer-block {margin:38px auto 48px; max-width:1050px; background:white; border:1px solid var(--line)}
+.explorer-head {display:flex; align-items:flex-start; justify-content:space-between; gap:20px; padding:23px 26px; border-bottom:1px solid var(--line)}
+.explorer-head h3 {margin:0 0 5px; font-size:26px}
+.explorer-head p {margin:0; font:13px/1.6 system-ui,sans-serif;color:var(--muted);max-width:520px}
+.button {display:inline-block; font:600 13px/1.4 system-ui,sans-serif; text-decoration:none; border:1px solid var(--navy); color:var(--navy); padding:11px 14px; white-space:nowrap}
+.button:hover {color:white; background:var(--navy)}
+iframe {display:block; width:100%; border:0; min-height:1120px; background:white}
+.sources {max-width:720px;margin:55px auto 0;padding-top:16px;border-top:1px solid var(--line); font:14px/1.65 system-ui,sans-serif}
+.sources h2 {font:400 29px/1.3 Georgia,serif;margin:10px 0 22px}
+.sources ol {padding-left:20px; margin:0}
+.sources li {margin:0 0 12px; padding-left:4px}
+.footer {border-top:1px solid var(--line); font:13px/1.5 system-ui,sans-serif; padding:23px 0 36px; color:var(--muted);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:650px){body{font-size:18px}.shell{padding:0 20px}.hero{padding:45px 0 27px}.links{gap:13px}.figure-surface{padding:6px}.result-grid{gap:8px}.result{padding:14px 12px}.explorer-head{flex-direction:column;padding:17px}.site-nav{padding:15px 0}.jump{gap:13px}iframe{min-height:1680px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="site-nav" aria-label="Site navigation"><a class="name" href="/">Akshay Arora</a><div class="links"><a href="https://github.com/akshay-wat/network-ph">Source and data</a><a href="#explore">Explorer</a></div></nav>
+<header class="hero">
+<div class="kicker">Computational topology · Network traffic</div>
+<h1>The shape of network traffic</h1>
+<p class="dek">When a network flow is represented by a point, its neighbours reveal a geometry of similarity. Persistent homology offers a way to examine that geometry across a range of scales.</p>
+<div class="byline"><span>Akshay Arora</span><span>·</span><span>CIC-IDS2017, Wednesday capture</span></div>
+<nav class="jump" aria-label="On this page"><a href="#construction">Construction</a><a href="#homology">Homology</a><a href="#results">Results</a><a href="#explore">Explore the filtration</a><a href="#references">References</a></nav>
+</header>
+<article>
+<figure aria-labelledby="summary-caption">
+<div class="figure-surface"><a href="figures/02_betti_curves.png"><img src="figures/02_betti_curves.png" alt="Three panels showing connected components, independent loops and integrated H1 persistence. Benign samples have higher integrated persistence than all Hulk samples."></a></div>
+<figcaption id="summary-caption"><strong>Figure 1.</strong> The two traffic classes develop different topological structures as edges are added. Shading shows the range over five seeds; the dots at right are individual samples. Navy denotes BENIGN and rust denotes DoS Hulk.</figcaption>
+</figure>
+<div class="prose">
+<p class="lead">A flow is a record of a communication between endpoints, described by quantities such as how long it lasted and how many bytes it carried. Imagine describing each flow by five such quantities and setting it down as a point in five dimensions. A set of flows produced by ordinary network use might occupy that space differently from one produced by an attack. The question is how to describe the difference without choosing an arbitrary cut through the cloud.</p>
+<p>This small experiment uses the Wednesday file of <a href="https://www.unb.ca/cic/datasets/ids-2017.html">CIC-IDS2017</a>, comparing flows labelled BENIGN and DoS Hulk. There is a clear separation between the two groups in one particular topological summary: total one-dimensional persistence. To understand what that separation means, we first need to understand what the calculation counts.</p>
+<h2 id="construction">A network built from similarities</h2>
+<p>The features used here are:</p>
+<div class="feature-list" role="list"><div role="listitem"><span>01</span> Flow duration</div><div role="listitem"><span>02</span> Total packet count, both directions</div><div role="listitem"><span>03</span> Total byte count, both directions</div><div role="listitem"><span>04</span> Mean packet length</div><div role="listitem"><span>05</span> Mean inter-arrival time</div></div>
+<p>After excluding 21 selected rows with invalid or negative values, 440,010 benign and 231,073 Hulk flows remain. Duplicate observations are retained. Each feature is transformed by log(1 + x) to reduce the spread of large values, then standardized using a common mean and variance in which the two labels have equal weight. The scaling is held fixed across samples. For each of seeds 11, 22, 33, 44 and 55, 200 flows are drawn without replacement within each class.</p>
+<p>For a sample of <em>n</em> flows, consider its indexed points <em>x</em><sub>1</sub>, …, <em>x</em><sub>n</sub> and the Euclidean distance <em>d</em><sub>ij</sub> between every pair. There are <em>m</em> = <em>n</em>(<em>n</em> − 1)/2 edges when all pairs are connected. Instead of using the distance itself as the weight, use the fraction of all pairwise distances no greater than it:</p>
+<div class="math"><math display="block" aria-label="w i j equals the number of pairs with distance at most d i j, divided by m"><mrow><msub><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mo>#</mo><mo>{</mo><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo><mo>:</mo><mi>a</mi><mo>&lt;</mo><mi>b</mi><mo>,</mo><msub><mi>d</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>≤</mo><msub><mi>d</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>}</mo></mrow><mi>m</mi></mfrac><mo>.</mo></mrow></math></div>
+<p>At density threshold ρ, include every edge whose weight is at most ρ. Tied distances enter together. At an attained rank, ρ is exactly the fraction of the 19,900 possible edges that have been added. We can compare two clouds at the same density even if one cloud's distances are much larger in absolute terms. Consequently, it is the relative ordering of similarities that enters the topological computation.</p>
+<p>Now fill in each clique of the graph: a triple of mutually connected vertices forms a triangle, a four-clique forms a tetrahedron, and higher cliques form higher simplices. Write <em>K</em><sub>ρ</sub> for the resulting simplicial complex. More edges make more simplices possible, so <em>K</em><sub>s</sub> is a subcomplex of <em>K</em><sub>t</sub> whenever <em>s</em> ≤ <em>t</em>. This nested family is a <em>filtration</em>. The construction is a rank parameterization of the Vietoris–Rips idea in <a href="https://people.maths.ox.ac.uk/nanda/cat/Lecture%2001%20Complexes.pdf">Chapter 1, §§1.2 and 1.6, of Vidit Nanda's notes</a>; at an attained rank we have the clique complex of a distance cutoff, with identical observations retained as distinct vertices.</p>
+<h2 id="homology">When a loop stops being a hole</h2>
+<p>Consider four vertices connected around a square. As a path closes, a loop appears. It has a property unlike a triangle with its interior filled: there is no collection of present triangles whose boundary is the square. Once a diagonal and the corresponding two triangles enter, there is such a collection. The original edges have not disappeared; the loop has become a boundary.</p>
+</div>
+<figure class="narrow"><div class="figure-surface"><a href="figures/00_method.png"><img src="figures/00_method.png" alt="Four vertices form an open path, then a closed square, then a square filled with two triangles."></a></div><figcaption><strong>Figure 2.</strong> A schematic filtration. The square boundary can be expressed as the sum of the two triangle boundaries once the triangles are present.</figcaption></figure>
+<div class="prose">
+<p>Homology formalizes this distinction using linear algebra. The vector space <em>C</em><sub>k</sub> is generated by the <em>k</em>-simplices of the complex. We work over the two-element field 𝔽<sub>2</sub>, so a chain may be regarded as a subset of simplices and addition is symmetric difference. The operator ∂<sub>k</sub> takes the boundary of a chain. Applying a boundary twice gives zero: in the sum of the boundaries of two adjacent triangles, for instance, the shared edge cancels.</p>
+<div class="math"><math display="block" aria-label="C two maps to C one by boundary two, C one maps to C zero by boundary one, with boundary one composed with boundary two equal to zero"><mrow><msub><mi>C</mi><mn>2</mn></msub><mover><mo>⟶</mo><msub><mo>∂</mo><mn>2</mn></msub></mover><msub><mi>C</mi><mn>1</mn></msub><mover><mo>⟶</mo><msub><mo>∂</mo><mn>1</mn></msub></mover><msub><mi>C</mi><mn>0</mn></msub><mspace width="1.2em"/><msub><mo>∂</mo><mn>1</mn></msub><msub><mo>∂</mo><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow></math></div>
+<p>Consequently the image of ∂<sub>2</sub> lies inside the kernel of ∂<sub>1</sub>. We quotient the space of all 1-cycles by the subspace of 1-boundaries to obtain the first homology group:</p>
+<div class="math"><math display="block" aria-label="H one of K rho over F two equals the kernel of boundary one modulo the image of boundary two"><mrow><msub><mi>H</mi><mn>1</mn></msub><mo>(</mo><msub><mi>K</mi><mi>ρ</mi></msub><mo>;</mo><msub><mi mathvariant="double-struck">F</mi><mn>2</mn></msub><mo>)</mo><mo>=</mo><mfrac><mrow><mi>ker</mi><msub><mo>∂</mo><mn>1</mn></msub></mrow><mrow><mi>im</mi><msub><mo>∂</mo><mn>2</mn></msub></mrow></mfrac><mo>.</mo></mrow></math></div>
+<p>The dimension of this vector space is β<sub>1</sub>, the number of independent classes of loops. The zeroth Betti number β<sub>0</sub> counts connected components. This is the chain-complex formulation in <a href="https://people.maths.ox.ac.uk/nanda/cat/Lecture%2003%20Homology.pdf">Nanda, Chapter 3, §§3.2–3.4</a>.</p>
+<h2>Tracking holes through the filtration</h2>
+<p>Taking homology at one scale gives a vector space. Taking it across the filtration gives a collection of spaces <em>and maps</em>, because inclusion of complexes induces a map on homology:</p>
+<div class="math"><math display="block" aria-label="H k of K s maps to H k of K t whenever s is less than or equal to t"><mrow><msub><mi>H</mi><mi>k</mi></msub><mo>(</mo><msub><mi>K</mi><mi>s</mi></msub><mo>)</mo><mo>⟶</mo><msub><mi>H</mi><mi>k</mi></msub><mo>(</mo><msub><mi>K</mi><mi>t</mi></msub><mo>)</mo><mspace width="1em"/><mo>(</mo><mi>s</mi><mo>≤</mo><mi>t</mi><mo>)</mo><mo>.</mo></mrow></math></div>
+<p>This is a persistence module. The interval decomposition for finite filtrations over a field allows us to represent it by a barcode. A bar [<em>b</em>, <em>d</em>) records the range of thresholds over which a class persists. A long bar can indicate that the corresponding topology survives a substantial change in density. At full density the complex is a solid simplex, so every one-dimensional class must have died. The last connected component survives. See <a href="https://people.maths.ox.ac.uk/nanda/cat/Lecture%2006%20Persistence.pdf">Nanda, Chapter 6, §§6.1–6.2</a>, for persistent homology and barcodes.</p>
+</div>
+<figure><div class="figure-surface"><a href="figures/01_barcodes.png"><img src="figures/01_barcodes.png" alt="Separate barcodes for benign and Hulk samples at seed 11, with the longest interval in rust red."></a></div><figcaption><strong>Figure 3.</strong> The H₁ bars for seed 11. The longest-lived class in each sample is highlighted. Bars are ordered by birth; their vertical positions carry no metric information.</figcaption></figure>
+<div class="prose">
+<h2 id="results">A difference in the similarity geometry</h2>
+<p>At a fixed threshold, the height of the Betti curve is the number of bars covering that threshold. The area under the one-dimensional Betti curve is therefore the sum of all bar lengths (integrate the indicator of each half-open interval):</p>
+<div class="math"><math display="block" aria-label="P one equals the integral from zero to one of beta one rho d rho, equal to the sum over i of d i minus b i"><mrow><msub><mi>P</mi><mn>1</mn></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><msub><mi>β</mi><mn>1</mn></msub><mo>(</mo><mi>ρ</mi><mo>)</mo><mi>d</mi><mi>ρ</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mo>(</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo>)</mo><mo>.</mo></mrow></math></div>
+<div class="result-grid" aria-label="Mean total H1 persistence"><div class="result"><div class="label">Benign</div><b>0.4437</b><small>Mean total persistence<br>Range 0.2886–0.5640<br>40.0 bars on average</small></div><div class="result attack"><div class="label">DoS Hulk</div><b>0.0727</b><small>Mean total persistence<br>Range 0.0405–0.1122<br>16.2 bars on average</small></div></div>
+<p>For these samples, the mean total persistence in BENIGN is about 6.1 times that in DoS Hulk. The distinction is visible in the individual-seed dots of Figure 1: the lowest benign value exceeds the highest attack value. At intermediate densities, benign samples also tend to have fewer connected components and more independent one-dimensional classes.</p>
+<p>In terms of geometry, a one-dimensional class witnesses a cycle of local similarities that all the triangles currently available cannot fill. The result suggests examining whether the diversity of ordinary flow characteristics produces a more elaborate structure of similarities than traffic generated by this particular attack. That is a hypothesis that needs further testing. The measure combines the number and lifetimes of classes; it is not itself a measure of traffic diversity, maliciousness or detection performance.</p>
+<h2>Following a real representative</h2>
+<p>For each sample, Eirene supplies the birth and death of intervals in dimensions zero and one, and a representative of the longest-lived H₁ class. The representative can be simplified by adding boundaries of triangles present at birth. At its recorded death, a linear system over 𝔽<sub>2</sub> finds a two-chain <em>c</em> with ∂<sub>2</sub><em>c</em> = <em>z</em>, where <em>z</em> is the displayed cycle. The equation is checked by taking the boundary of the selected triangles. Extra vertices may be needed for that filling.</p>
+</div>
+<figure><div class="figure-surface"><a href="figures/03_cycle_filtration.png"><img src="figures/03_cycle_filtration.png" alt="Two rows of real representative cycles just before birth, at birth, and at death, with triangles and additional vertices visible."></a></div><figcaption><strong>Figure 4.</strong> The longest-lived class for each label in seed 11. Filled dots are cycle vertices; hollow dots are additional vertices from the filling. Shading depicts triangles in the selected two-chain. Positions are schematic, not distances measured in feature space. The whole 200-vertex complex determines the birth and death.</figcaption></figure>
+<figure><div class="figure-surface"><a href="figures/04_filtration_layers.png"><img src="figures/04_filtration_layers.png" alt="Five ascending density snapshots of the same cycle and filling vertices for benign and Hulk flows."></a></div><figcaption><strong>Figure 5.</strong> From isolated vertices to a filled cycle. Each plane is one density threshold of the same filtration, with repeated vertices connected by faint guides. This layout draws on Ann Sizemore Blevins's multilayer network illustrations and the davos palette.</figcaption></figure>
+<div class="prose"><h2 id="explore">Explore the filtration</h2><p>Choose one of the ten sampled clouds, then move through its edge thresholds. The rust interval in the barcode identifies the longest-lived class whose representative is drawn. Use the birth and death buttons to see precisely when the loop closes and becomes a boundary. The chart and loop count use the entire sample; the drawing shows only the vertices of the selected cycle and its filling.</p></div>
+<section class="explorer-block" aria-labelledby="explorer-heading"><div class="explorer-head"><div><h3 id="explorer-heading">Interactive cycle explorer</h3><p>Explore the saved Eirene intervals and export the network drawing as SVG.</p></div><a class="button" href="explorer.html">Open full explorer ↗</a></div><iframe id="explorer-frame" src="explorer.html?embedded=1" title="Interactive persistent homology explorer" loading="lazy"></iframe></section>
+<div class="prose"><h2>What remains to be learned</h2><p>Each of the five seeds resamples one day's capture. They may share observations and cannot be treated as independent traffic recordings. Class-balanced scaling uses labels, rank normalization removes absolute distances, and duplicate flows and correlated features may alter the topology. Moreover, two classes from one benchmark tell us little about other attack types or changing network environments.</p><p>The natural next step is to repeat the experiment on nonoverlapping time windows, with duplicate removal, alternative feature sets and shuffled-feature controls. It would then be possible to ask which aspects of the observed topology persist under those changes.</p><p>The computation uses Python for preprocessing, Euclidean distance ranks and figures, and Julia/Eirene for persistent homology. Recomputing the saved samples with Eirene 1.4.0 on Julia 1.10.14 matched all of the original H₀/H₁ intervals within 10<sup>−12</sup>. The numerical data, code and reproduction instructions are in the <a href="https://github.com/akshay-wat/network-ph">research repository</a>.</p></div>
+<section class="sources" id="references"><h2>References and code</h2><ol>
+<li>Vidit Nanda. <a href="https://people.maths.ox.ac.uk/nanda/cat/">Computational Algebraic Topology</a>. Oxford lecture notes, especially Chapters 1 (Complexes), 3 (Homology), 4 (Sequences) and 6 (Persistence), with accompanying lectures.</li>
+<li>A. Sizemore, C. Giusti and D. S. Bassett. <a href="https://arxiv.org/abs/1512.06457">Classification of weighted networks through mesoscale homological features</a>.</li>
+<li>I. Sharafaldin, A. H. Lashkari and A. A. Ghorbani. <em>Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization</em> (2018). <a href="https://www.unb.ca/cic/datasets/ids-2017.html">CIC-IDS2017</a>.</li>
+<li>G. Henselman-Petrusek. <a href="https://github.com/henselman-petrusek/Eirene.jl">Eirene.jl</a>. Ann Sizemore Blevins. <a href="https://github.com/asizemore/aptviz">ApTViz</a> (MIT), and <a href="https://github.com/asizemore/multilayer_network_examples">multilayer examples</a>. F. Crameri, <a href="https://doi.org/10.5281/zenodo.1243862">Scientific colour maps</a> (2018).</li>
+</ol></section>
+</article>
+<footer class="footer"><span>Akshay Arora · Computational projects</span><a href="https://github.com/akshay-wat/network-ph">GitHub repository</a></footer>
+</div>
+<script>
+const explorer = document.getElementById('explorer-frame');
+window.addEventListener('message', event => {
+  if (event.source !== explorer.contentWindow || event.origin !== location.origin) return;
+  const height = event.data?.networkPhHeight;
+  if (Number.isFinite(height) && height > 300 && height < 4000) {
+    explorer.style.height = Math.ceil(height) + 'px';
+    explorer.style.minHeight = '0';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akshay Arora</title>
+  <style>
+    :root{color-scheme:light;--paper:#faf9f6;--ink:#242927;--navy:#283b6e;--muted:#646c69;--line:#deded7}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 Georgia,serif}
+    main{max-width:900px;margin:auto;padding:55px 30px}
+    header{padding:0 0 30px;border-bottom:1px solid var(--line)}
+    h1{font-size:clamp(36px,7vw,58px);font-weight:400;letter-spacing:-.035em;line-height:1.1;margin:0 0 14px}
+    h2{font-size:30px;font-weight:400;margin:34px 0 18px}
+    h3{font-size:26px;font-weight:400;line-height:1.2;margin:0 0 12px}
+    p{margin:0 0 18px}a{color:var(--navy);text-underline-offset:3px}
+    a:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+    .project{display:grid;grid-template-columns:1fr 1.15fr;gap:25px;align-items:center;border-top:1px solid var(--line);padding:26px 0;border-bottom:1px solid var(--line)}
+    .project img{display:block;width:100%;height:auto;border:1px solid var(--line);background:white}
+    .meta{font:13px/1.5 system-ui,sans-serif;color:var(--muted)}
+    footer{margin-top:38px;font:13px/1.6 system-ui,sans-serif;color:var(--muted)}
+    @media(max-width:650px){main{padding:35px 20px}.project{grid-template-columns:1fr;gap:15px}}
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>Akshay Arora</h1><a class="meta" href="https://github.com/akshay-wat">GitHub</a></header>
+  <section aria-labelledby="projects"><h2 id="projects">Computational projects</h2>
+    <article class="project">
+      <div><h3><a href="projects/network-ph/">The shape of network traffic</a></h3><p>Persistent homology of network-flow similarities in CIC-IDS2017, with interactive barcodes and cycle representatives.</p><a class="meta" href="https://github.com/akshay-wat/network-ph">Source code and results</a></div>
+      <a href="projects/network-ph/" aria-label="Read The shape of network traffic"><img src="projects/network-ph/figures/02_betti_curves.png" alt="Betti curves and total persistence of BENIGN and DoS Hulk flow samples"></a>
+    </article>
+  </section>
+  <footer>Akshay Arora</footer>
+</main>
+</body>
+</html>
