@@ -17,7 +17,7 @@ const scenes = [
       }
     }
   }
-  return { canvas, ctx: canvas.getContext('2d'), points, edges, faces, ink, end, offset, still };
+  return { canvas, ctx: canvas.getContext('2d'), points, edges, faces, ink, end, offset, still, x: 0, y: 0 };
 });
 
 const clamp = x => Math.min(1, Math.max(0, x));
@@ -66,30 +66,79 @@ function draw(scene, threshold, opacity = 1) {
 }
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const narrow = matchMedia('(max-width: 720px)');
+const cycle = 16;
+let pointer = null;
 let frame;
 let start;
-let last = 0;
+let lastDraw = -Infinity;
+let lastFrame;
+
+window.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'touch') pointer = { x: event.clientX, y: event.clientY };
+}, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { pointer = null; });
+window.addEventListener('blur', () => { pointer = null; });
+
+// Kompleksin tamamı ötelenir; öteleme vektörü daima belirlenen yarıçapın içindedir.
+function float(scene, elapsed, dt) {
+  const radius = narrow.matches ? 10 : 24;
+  const angle = elapsed * .8 + scene.offset;
+  let x = radius * .40 * Math.cos(angle);
+  let y = radius * .32 * Math.sin(elapsed * .63 + scene.offset * 1.4);
+
+  if (pointer) {
+    const box = scene.canvas.getBoundingClientRect();
+    const dx = box.x + box.width / 2 - pointer.x;
+    const dy = box.y + box.height / 2 - pointer.y;
+    const distance = Math.hypot(dx, dy);
+    const range = Math.min(215, box.width * .65 + 55);
+    const proximity = clamp((range - distance) / (range * .62));
+    const strength = proximity * proximity * (3 - 2 * proximity);
+    const direction = distance > .01 ? Math.atan2(dy, dx) : angle;
+    x = (1 - strength) * x + strength * radius * Math.cos(direction);
+    y = (1 - strength) * y + strength * radius * Math.sin(direction);
+  }
+
+  const ease = 1 - Math.exp(-7 * dt);
+  scene.x += (x - scene.x) * ease;
+  scene.y += (y - scene.y) * ease;
+  const scale = Math.min(1, radius / (Math.hypot(scene.x, scene.y) || 1));
+  scene.x *= scale;
+  scene.y *= scale;
+}
 
 function animate(now) {
   if (start === undefined) start = now;
-  if (now - last >= 42) {
-    for (const scene of scenes) {
-      if (!scene.canvas.getClientRects().length) continue;
-      const phase = ((now - start) / 1000 + scene.offset) % 48;
-      const progress = clamp((phase - 2) / 34);
-      const opacity = clamp(Math.min(phase / 2, (48 - phase) / 3.5));
+  const elapsed = (now - start) / 1000;
+  const dt = Math.min(.05, (now - (lastFrame ?? now - 16)) / 1000);
+  lastFrame = now;
+  const redraw = now - lastDraw >= 42;
+  const visible = scenes.filter(scene => scene.canvas.getClientRects().length);
+  for (const scene of visible) float(scene, elapsed, dt);
+  for (const scene of visible) {
+    scene.canvas.style.translate = `${scene.x.toFixed(2)}px ${scene.y.toFixed(2)}px`;
+    if (redraw) {
+      const phase = (elapsed + scene.offset / 3) % cycle;
+      const progress = clamp((phase - .65) / 11.3);
+      const opacity = clamp(Math.min(phase / .65, (cycle - phase) / 1.15));
       draw(scene, scene.end * progress, opacity);
     }
-    last = now;
   }
+  if (redraw) lastDraw = now;
   frame = requestAnimationFrame(animate);
 }
 
 function update() {
   cancelAnimationFrame(frame);
   start = undefined;
-  last = 0;
-  if (reduced.matches) scenes.forEach(scene => draw(scene, scene.still));
+  lastDraw = -Infinity;
+  lastFrame = undefined;
+  if (reduced.matches) scenes.forEach(scene => {
+    scene.x = scene.y = 0;
+    scene.canvas.style.translate = '';
+    draw(scene, scene.still);
+  });
   else frame = requestAnimationFrame(animate);
 }
 
