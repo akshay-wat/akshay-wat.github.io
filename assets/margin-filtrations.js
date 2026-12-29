@@ -67,7 +67,7 @@ function draw(scene, threshold, opacity = 1) {
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 720px)');
-const cycle = 1;
+const cycle = 11;
 let pointer = null;
 let frame;
 let start;
@@ -83,9 +83,9 @@ window.addEventListener('blur', () => { pointer = null; });
 // Kompleksin tamamı ötelenir; öteleme vektörü daima belirlenen yarıçapın içindedir.
 function float(scene, elapsed, dt) {
   const radius = narrow.matches ? 24 : 64;
-  const angle = elapsed * 1.05 + scene.offset;
+  const angle = elapsed * .525 + scene.offset;
   let x = radius * .55 * Math.cos(angle);
-  let y = radius * .46 * Math.sin(elapsed * .84 + scene.offset * 1.4);
+  let y = radius * .46 * Math.sin(elapsed * .42 + scene.offset * 1.4);
 
   if (pointer) {
     const box = scene.canvas.getBoundingClientRect();
@@ -100,7 +100,7 @@ function float(scene, elapsed, dt) {
     y = (1 - strength) * y + strength * radius * Math.sin(direction);
   }
 
-  const ease = 1 - Math.exp(-11 * dt);
+  const ease = 1 - Math.exp(-5.5 * dt);
   scene.x += (x - scene.x) * ease;
   scene.y += (y - scene.y) * ease;
   const scale = Math.min(1, radius / (Math.hypot(scene.x, scene.y) || 1));
@@ -119,9 +119,9 @@ function animate(now) {
   for (const scene of visible) {
     scene.canvas.style.translate = `${scene.x.toFixed(2)}px ${scene.y.toFixed(2)}px`;
     if (redraw) {
-      const phase = (elapsed + scene.offset * .137) % cycle;
+      const phase = (elapsed / cycle + scene.offset * .137) % 1;
       const progress = clamp((phase - .04) / .78);
-      const opacity = clamp((cycle - phase) / .12);
+      const opacity = clamp((1 - phase) / .12);
       draw(scene, scene.end * progress, opacity);
     }
   }
