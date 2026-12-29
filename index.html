@@ -6,24 +6,20 @@
   <meta name="description" content="Akshay A. — undergraduate at the University of Waterloo. Computational projects in persistent homology and Ottoman Turkish paleography.">
   <title>Akshay A.</title>
   <style>
-    /* Crameri's lapaz/davos palettes inform the blue, sage and sand accents. */
+    /* Crameri esintili: yumuşak adaçayı tonları ve koyu, nötr vurgular. */
     :root {
       color-scheme: light;
       --page: #f8f6f0;
       --ink: #282d2a;
       --muted: #5b655d;
-      --navy: #283b6e;
-      --blue: #31699f;
-      --teal: #6699a4;
-      --sage: #8da398;
-      --sand: #b3a78b;
+      --charcoal: #303a34;
+      --charcoal-hover: #46554b;
       --border: #d7d9cd;
-      --cool: #e9eff0;
-      --warm: #f0eae1;
-      --cool-border: #cedbdf;
-      --warm-border: #ded3c1;
-      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-      --sans: "Inter", "Aptos", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --panel: #e7ebe3;
+      --panel-border: #cdd5c9;
+      --display: "Baskerville", "Garamond", "Cambria", Georgia, serif;
+      --serif: "Cambria", Georgia, serif;
+      --sans: "Aptos", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     }
     * { box-sizing: border-box; }
     html { min-height: 100%; }
@@ -34,8 +30,8 @@
       font: 17px/1.6 var(--serif);
       -webkit-font-smoothing: antialiased;
     }
-    a { color: var(--navy); }
-    a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 5px; }
+    a { color: var(--charcoal); }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--charcoal-hover); outline-offset: 5px; }
     main {
       max-width: 1080px;
       width: calc(100% - 88px);
@@ -85,6 +81,7 @@
     .portrait.is-surprised .surprised { opacity: 1; }
     h1, h2, h3, p { margin: 0; }
     h1 {
+      font-family: var(--display);
       font-size: clamp(40px,5vw,61px);
       font-weight: 400;
       line-height: 1.08;
@@ -100,6 +97,7 @@
     }
     .projects { padding: 36px 0 0; }
     h2 {
+      font-family: var(--display);
       font-size: clamp(25px,3.5vw,33px);
       font-weight: 400;
       line-height: 1.2;
@@ -118,15 +116,12 @@
       min-width: 0;
       min-height: 286px;
       padding: 30px 28px 26px;
-      border: 1px solid var(--cool-border);
+      border: 1px solid var(--panel-border);
       border-radius: 19px;
-      background: var(--cool);
-    }
-    .project.paleography {
-      background: var(--warm);
-      border-color: var(--warm-border);
+      background: var(--panel);
     }
     .project h3 {
+      font-family: var(--display);
       font-size: clamp(24px,2.8vw,30px);
       font-weight: 400;
       line-height: 1.25;
@@ -152,17 +147,20 @@
       min-height: 43px;
       padding: 10px 14px;
       border-radius: 6px;
-      border: 1px solid var(--navy);
+      border: 1px solid var(--charcoal);
       text-decoration: none;
       font: 600 13px/1.25 var(--sans);
       letter-spacing: .005em;
       transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
     }
-    .project-button.primary { color: #fff; background: var(--navy); }
-    .project-button.primary:hover { background: var(--blue); border-color: var(--blue); }
-    .project-button.secondary { border-color: #9daaa6; color: var(--navy); background: transparent; }
-    .project-button.secondary:hover { color: var(--navy); background: rgba(255,255,255,.48); border-color: var(--navy); }
-    .paleography .project-button.secondary { border-color: #a9a18f; }
+    .project-button.primary { color: #fff; background: var(--charcoal); }
+    .project-button.primary:hover { background: var(--charcoal-hover); border-color: var(--charcoal-hover); }
+    .project-button.secondary { border-color: #9ba79a; color: var(--charcoal); background: transparent; }
+    .project-button.secondary:hover { color: var(--charcoal); background: rgba(255,255,255,.48); border-color: var(--charcoal); }
+    /* Masaüstünde görünümü küçült, mobilde okunabilirliği koru. */
+    @media (min-width: 721px) {
+      main { zoom: .8; }
+    }
     @media (max-width: 720px) {
       main { width: calc(100% - 45px); padding-top: 38px; }
       .intro { grid-template-columns: 132px minmax(0,1fr); gap: 24px; padding-bottom: 30px; }
@@ -202,19 +200,19 @@
       </div>
     </header>
     <section class="projects" aria-labelledby="projects">
-      <h2 id="projects">Computational projects</h2>
+      <h2 id="projects">Computational Projects</h2>
       <div class="project-grid">
         <article class="project">
-          <h3>The shape of network traffic</h3>
+          <h3>Persistent Homology of Network Traffic</h3>
           <p>What can the shape of data tell us about network traffic? Persistent homology examines which topological features survive across scales, offering a geometric perspective on network-flow behaviour.</p>
           <div class="project-actions">
             <a class="project-button primary" href="projects/network-ph/">View project</a>
             <a class="project-button secondary" href="https://github.com/akshay-wat/network-ph">GitHub repository</a>
           </div>
         </article>
-        <article class="project paleography">
-          <h3>Ottoman Turkish writing systems</h3>
-          <p>Access to historical texts depends on acquiring the scripts in which they were written. This tool explores how interactive reading exercises can help historians learn the minority scripts of Ottoman Turkish.</p>
+        <article class="project">
+          <h3>Ottoman Turkish Paleography</h3>
+          <p>Ottoman Turkish was written not only in the Arabic script, but also in Armenian, Hebrew, and Greek scripts. This tool is being designed to help Ottoman historians acquire the ability to read Ottoman Turkish in these scripts. The project may eventually be extended to Azerbaijani texts written in the Persian, Arabic, and Cyrillic scripts.</p>
           <div class="project-actions">
             <a class="project-button primary" href="projects/paleography/">View project</a>
             <a class="project-button secondary" href="https://github.com/akshay-wat/paleography">GitHub repository</a>
@@ -224,7 +222,7 @@
     </section>
   </main>
   <script>
-    // Tapping or keyboard activation also changes the portrait on touch devices.
+    // Dokunmatik ekranlarda veya klavyeyle de portre değiştirilebilir.
     const portrait = document.querySelector(".portrait");
     portrait.addEventListener("click", () => {
       const changed = portrait.classList.toggle("is-surprised");
