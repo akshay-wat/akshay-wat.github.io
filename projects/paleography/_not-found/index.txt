@@ -16,4 +16,4 @@ e:I[484,[],"$d"]
 5:C
 c:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
 9:null
-f:[["$","title","0",{"children":"Osmanlı Türkçesi · Yazı Sistemleri"}],["$","meta","1",{"name":"description","content":"Osmanlı Türkçesinin farklı yazı gelenekleri için okuma ve Latin harflerine aktarım alıştırmaları."}]]
+f:[["$","title","0",{"children":"paleografi"}],["$","meta","1",{"name":"description","content":"Osmanlı Türkçesinin farklı yazı gelenekleri için okuma ve Latin harflerine aktarım alıştırmaları."}]]

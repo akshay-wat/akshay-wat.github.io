@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="An exploratory persistent-homology study of benign and DoS Hulk network flows in CIC-IDS2017.">
-<title>The shape of network traffic — Akshay Arora</title>
+<title>persistent homology</title>
 <style>
 :root {color-scheme:light; --paper:#faf9f6; --ink:#242927; --muted:#646c69; --navy:#283b6e; --rust:#8d3b34; --line:#deded7; --white:#fff}
 * {box-sizing:border-box}
@@ -62,19 +62,26 @@ iframe {display:block; width:100%; border:0; min-height:1120px; background:white
 .sources h2 {font:400 29px/1.3 Georgia,serif;margin:10px 0 22px}
 .sources ol {padding-left:20px; margin:0}
 .sources li {margin:0 0 12px; padding-left:4px}
-.footer {border-top:1px solid var(--line); font:13px/1.5 system-ui,sans-serif; padding:23px 0 36px; color:var(--muted);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.footer {border-top:1px solid var(--line); font:13px/1.5 system-ui,sans-serif; padding:23px 0 36px; color:var(--muted);display:flex;justify-content:flex-end;gap:20px;flex-wrap:wrap}
 @media(max-width:650px){body{font-size:18px}.shell{padding:0 20px}.hero{padding:45px 0 27px}.links{gap:13px}.figure-surface{padding:6px}.result-grid{gap:8px}.result{padding:14px 12px}.explorer-head{flex-direction:column;padding:17px}.site-nav{padding:15px 0}.jump{gap:13px}iframe{min-height:1680px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Masaüstünde sayfa ölçeği; dar ekranlarda okunabilirlik korunur. */
+@media(min-width:651px){.shell{zoom:.8}}
+/* İlk ekran geçildikten sonra görünen yukarı dönme düğmesi. */
+.back-to-top{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:100;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--navy);border-radius:50%;background:var(--paper);color:var(--navy);font:24px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 12px #2429271a}
+.back-to-top[hidden]{display:none}
+.back-to-top:hover{background:var(--navy);color:white}
+.back-to-top:focus-visible{outline:2px solid var(--rust);outline-offset:4px}
 </style>
 </head>
 <body>
 <div class="shell">
-<nav class="site-nav" aria-label="Site navigation"><a class="name" href="/">Akshay Arora</a><div class="links"><a href="https://github.com/akshay-wat/network-ph">Source and data</a><a href="#explore">Explorer</a></div></nav>
+<nav class="site-nav" aria-label="Site navigation"><a class="name" href="/">Akshay A.</a><div class="links"><a href="https://github.com/akshay-wat/network-ph">Source and Data</a><a href="#explore">Explorer</a></div></nav>
 <header class="hero">
 <div class="kicker">Computational topology · Network traffic</div>
 <h1>The shape of network traffic</h1>
 <p class="dek">When a network flow is represented by a point, its neighbours reveal a geometry of similarity. Persistent homology offers a way to examine that geometry across a range of scales.</p>
-<div class="byline"><span>Akshay Arora</span><span>·</span><span>CIC-IDS2017, Wednesday capture</span></div>
+<div class="byline"><span>Akshay A.</span><span>·</span><span>CIC-IDS2017, Wednesday Capture</span></div>
 <nav class="jump" aria-label="On this page"><a href="#construction">Construction</a><a href="#homology">Homology</a><a href="#results">Results</a><a href="#explore">Explore the filtration</a><a href="#references">References</a></nav>
 </header>
 <article>
@@ -131,8 +138,9 @@ iframe {display:block; width:100%; border:0; min-height:1120px; background:white
 <li>G. Henselman-Petrusek. <a href="https://github.com/henselman-petrusek/Eirene.jl">Eirene.jl</a>. Ann Sizemore Blevins. <a href="https://github.com/asizemore/aptviz">ApTViz</a> (MIT), and <a href="https://github.com/asizemore/multilayer_network_examples">multilayer examples</a>. F. Crameri, <a href="https://doi.org/10.5281/zenodo.1243862">Scientific colour maps</a> (2018).</li>
 </ol></section>
 </article>
-<footer class="footer"><span>Akshay Arora · Computational projects</span><a href="https://github.com/akshay-wat/network-ph">GitHub repository</a></footer>
+<footer class="footer"><a href="https://github.com/akshay-wat/network-ph">GitHub repository</a></footer>
 </div>
+<button type="button" class="back-to-top" id="back-to-top" hidden aria-label="Back to top" title="Back to top"><span aria-hidden="true">↑</span></button>
 <script>
 const explorer = document.getElementById('explorer-frame');
 window.addEventListener('message', event => {
@@ -143,6 +151,20 @@ window.addEventListener('message', event => {
     explorer.style.minHeight = '0';
   }
 });
+// Kaydırma mesafesine göre düğmeyi göster; azaltılmış hareket tercihini koru.
+const backToTop = document.getElementById('back-to-top');
+const updateBackToTop = () => {
+  backToTop.hidden = window.scrollY < window.innerHeight;
+};
+window.addEventListener('scroll', updateBackToTop, {passive: true});
+window.addEventListener('resize', updateBackToTop);
+window.addEventListener('pageshow', updateBackToTop);
+backToTop.addEventListener('click', () => {
+  document.querySelector('.site-nav .name').focus({preventScroll:true});
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:0, behavior:reduced ? 'instant' : 'smooth'});
+});
+updateBackToTop();
 </script>
 </body>
 </html>

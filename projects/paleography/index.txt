@@ -18,4 +18,4 @@ e:I[484,[],"$d"]
 9:"$4:0:1:d:r:props:children:0:props:serverProvidedParams:params"
 f:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
 c:null
-12:[["$","title","0",{"children":"Osmanlı Türkçesi · Yazı Sistemleri"}],["$","meta","1",{"name":"description","content":"Osmanlı Türkçesinin farklı yazı gelenekleri için okuma ve Latin harflerine aktarım alıştırmaları."}]]
+12:[["$","title","0",{"children":"paleografi"}],["$","meta","1",{"name":"description","content":"Osmanlı Türkçesinin farklı yazı gelenekleri için okuma ve Latin harflerine aktarım alıştırmaları."}]]
