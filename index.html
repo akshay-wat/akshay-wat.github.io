@@ -157,6 +157,30 @@
     .project-button.primary:hover { background: var(--charcoal-hover); border-color: var(--charcoal-hover); }
     .project-button.secondary { border-color: #9ba79a; color: var(--charcoal); background: transparent; }
     .project-button.secondary:hover { color: var(--charcoal); background: rgba(255,255,255,.48); border-color: var(--charcoal); }
+    .margin-decoration { display: none; }
+    @media (min-width: 1160px) {
+      .margin-decoration {
+        position: absolute;
+        top: clamp(54px,6vw,90px);
+        width: clamp(102px,calc((100vw - 936px)/2),168px);
+        display: grid;
+        justify-items: center;
+        gap: clamp(32px,4vw,64px);
+        pointer-events: none;
+      }
+      .margin-decoration.left { left: calc((100vw - 864px)/4); transform: translateX(-50%); }
+      .margin-decoration.right { right: calc((100vw - 864px)/4); transform: translateX(50%); }
+      .margin-cartoon {
+        width: 100%;
+        aspect-ratio: 1;
+        background: url("assets/molla-vignettes.webp") no-repeat;
+        background-size: 200% 100%;
+        opacity: .88;
+      }
+      .margin-cartoon.reader { background-position: left center; }
+      .margin-cartoon.rider { background-position: right center; }
+      .margin-complex { display: block; width: 88%; height: auto; }
+    }
     /* Masaüstünde görünümü küçült, mobilde okunabilirliği koru. */
     @media (min-width: 721px) {
       main { zoom: .8; }
@@ -188,6 +212,14 @@
   </style>
 </head>
 <body>
+  <aside class="margin-decoration left" aria-hidden="true">
+    <div class="margin-cartoon reader"></div>
+    <canvas class="margin-complex" id="ring-complex" width="320" height="320"></canvas>
+  </aside>
+  <aside class="margin-decoration right" aria-hidden="true">
+    <canvas class="margin-complex" id="cluster-complex" width="320" height="320"></canvas>
+    <div class="margin-cartoon rider"></div>
+  </aside>
   <main>
     <header class="intro">
       <button class="portrait" type="button" aria-label="Switch portrait" aria-pressed="false">
@@ -229,5 +261,6 @@
       portrait.setAttribute("aria-pressed", String(changed));
     });
   </script>
+  <script src="assets/margin-filtrations.js" defer></script>
 </body>
 </html>
