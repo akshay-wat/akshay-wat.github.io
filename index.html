@@ -93,6 +93,17 @@
       letter-spacing: -0.045em;
       margin-bottom: 16px;
     }
+    .name-swap { display: inline-grid; align-items: baseline; }
+    .name-swap span { grid-area: 1 / 1; transition: opacity 180ms ease; }
+    .name-bengali {
+      font-family: "Noto Serif Bengali", "Nirmala UI", "Bangla Sangam MN", serif;
+      font-size: .88em;
+      letter-spacing: 0;
+      opacity: 0;
+    }
+    .name-swap:hover .name-latin, .name-swap:focus .name-latin { opacity: 0; }
+    .name-swap:hover .name-bengali, .name-swap:focus .name-bengali { opacity: 1; }
+    .name-swap:focus-visible { outline: 2px solid var(--charcoal-hover); outline-offset: 5px; }
     .affiliation {
       max-width: 640px;
       color: var(--muted);
@@ -238,7 +249,7 @@
         <img class="surprised" src="assets/IMG_1171.webp" alt="" width="710" height="1536" aria-hidden="true">
       </button>
       <div>
-        <h1>Akshay A.</h1>
+        <h1><span class="name-swap" tabindex="0"><span class="name-latin">Akshay A.</span><span class="name-bengali" lang="bn" aria-hidden="true">অক্ষয় অ.</span></span></h1>
         <p class="affiliation">I am currently an undergraduate at the Department of Combinatorics &amp; Optimization, University of Waterloo.</p>
       </div>
     </header>
