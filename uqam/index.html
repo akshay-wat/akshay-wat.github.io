@@ -129,7 +129,7 @@ function titleSlide(c,t){
  center(c,L("Where does a qubit live?","Où vit un qubit ?"),720,387,76,INK);
  center(c,L("High-dimensional expanders and quantum error correction","Expanseurs en haute dimension et correction quantique d’erreurs"),720,448,29,MUTED,"sans",rise(t,1.2,2.7));
  center(c,L("Akshay A.  ·  University of Waterloo","Akshay A.  ·  Université de Waterloo"),720,716,20,TEAL,"sans",rise(t,1.9,3));
- center(c,L("UQAM  ·  January 2027","UQAM  ·  janvier 2027"),720,746,17,MUTED,"sans",rise(t,2,3.1));
+ center(c,L("Université du Québec à Montréal  ·  January 2027","Université du Québec à Montréal  ·  janvier 2027"),720,746,17,MUTED,"sans",rise(t,2,3.1));
 }
 function distributed(c,t){
  clear(c);head(c,L("Quantum information","Information quantique"),L("Where is the information stored?","Où se trouve l’information ?"),L("Encode one logical qubit across many physical qubits.","Encodons un qubit logique dans de nombreux qubits physiques."));
@@ -614,7 +614,7 @@ function panelLabel(c,title,sub,x,y,a=1){center(c,title,x,y,29,INK,"serif",a);if
 // 01 · The cover is a single, slowly unfolding combinatorial object, not a collage.
 function atelierCover(c,t){
  clear(c);let p=move(t,.15,2),turn=move(t,2,4.5),veil=move(t,3.5,5.2);
- text(c,"UQAM",86,102,21,TEAL,"left","sans","600");rule(c,86,210,123);
+ text(c,"Université du Québec à Montréal",86,102,21,TEAL,"left","sans","600");rule(c,86,405,123);
  text(c,L("Where does a","Où vit un"),82,265,76,INK,"left","serif");
  text(c,L("qubit live?","qubit ?"),82,352,76,INK,"left","serif");
  text(c,L("High-dimensional expanders","Expanseurs en haute dimension"),86,425,31,MUTED,"left","sans");
@@ -852,7 +852,7 @@ function atelierTanner(c,t){
  edges.forEach(([i,j],k)=>{let a=ps[i],b=ps[j],m=lerp(a,b,.5),d=Math.min(dist[i],dist[j])+1,q=(i===start[0]&&j===start[1])?p[0]:d===1?p[1]:d===2?p[2]*.8:0;ln(c,a,b,FAINT,2);circle(c,m,3.6,MUTED);if(q){sweep(c,a,b,q,AMBER,3.6,q);if(q<1)badgeDot(c,lerp(a,b,q),5,AMBER,q);}});
  ps.forEach((q,i)=>{badgeDot(c,q,6.5,roots.has(i)?AMBER:TEAL);if(dist[i]<2)ring(c,q,13,p[Math.min(2,dist[i]+1)],AMBER,1.7,.75)});
  panelLabel(c,L("A graph of local checks","Un graphe de contrôles locaux"),"",430,653);
- let o=[1050,419],leaves=[[900,306],[1200,306],[1050,562]];leaves.forEach((q,i)=>{ln(c,o,q,i===0?AMBER:TEAL,3.2,.88);badgeDot(c,q,9,TEAL);tex(c,"b"+(i+1),(q[0]+o[0])/2+(i===0?-34:i===1?34:30),(q[1]+o[1])/2-12,33,i===0?AMBER:INK);if(i>0)sweep(c,o,q,p[1],AMBER,5,p[1]);});
+ let o=[1050,419],leaves=[[900,306],[1200,306],[1050,562]];leaves.forEach((q,i)=>{ln(c,o,q,i===0?AMBER:TEAL,3.2,.88);badgeDot(c,q,9,TEAL);tex(c,"b"+(i+1),(q[0]+o[0])/2+(i===2?48:0),(q[1]+o[1])/2+(i===2?10:-33),33,i===0?AMBER:INK);if(i>0)sweep(c,o,q,p[1],AMBER,5,p[1]);});
  circle(c,o,40,PALE,TEAL,2.5);center(c,"C",o[0],o[1]+13,37,TEAL);ring(c,o,52,p[1],AMBER,2.1);
  text(c,L("Local code at a vertex","Code local en un sommet"),1050,242,27,INK,"center","serif");
  arrow(c,[677,420],[820,420],MUTED,2.6,p[0]);center(c,L("Local constraint","Contrainte locale"),751,392,19,MUTED,"sans",p[0]);
