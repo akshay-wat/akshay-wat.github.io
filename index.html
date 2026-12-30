@@ -95,26 +95,20 @@
       margin-bottom: 16px;
     }
     .name-swap { display: inline-grid; align-items: center; cursor: default; }
-    .name-swap span {
-      grid-area: 1 / 1;
-      transform-origin: left center;
-      transition: opacity 330ms ease, transform 440ms cubic-bezier(.2,.75,.25,1), filter 330ms ease;
-    }
-    .name-latin { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    .name-swap span { grid-area: 1 / 1; }
+    .name-latin { opacity: 1; }
     .name-bengali {
       font-family: "Tiro Bangla", "Shonar Bangla", "Noto Serif Bengali", "Nirmala UI", "Bangla Sangam MN", serif;
       font-size: .94em;
       letter-spacing: 0;
       opacity: 0;
-      transform: translateY(.22em) scale(.97);
-      filter: blur(3px);
     }
     @media (hover: hover) {
-      .name-swap:hover .name-latin { opacity: 0; transform: translateY(-.22em) scale(.97); filter: blur(3px); }
-      .name-swap:hover .name-bengali { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      .name-swap:hover .name-latin { opacity: 0; }
+      .name-swap:hover .name-bengali { opacity: 1; }
     }
-    .name-swap:focus-visible .name-latin { opacity: 0; transform: translateY(-.22em) scale(.97); filter: blur(3px); }
-    .name-swap:focus-visible .name-bengali { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    .name-swap:focus-visible .name-latin { opacity: 0; }
+    .name-swap:focus-visible .name-bengali { opacity: 1; }
     .name-swap:focus-visible { outline: 2px solid var(--charcoal-hover); outline-offset: 5px; }
     .affiliation {
       max-width: 640px;
@@ -294,6 +288,21 @@
       const changed = portrait.classList.toggle("is-surprised");
       portrait.setAttribute("aria-pressed", String(changed));
     });
+    const nameSwap = document.querySelector(".name-swap");
+    function glitchName(event) {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches || event.pointerType === "touch") return;
+      for (const span of nameSwap.querySelectorAll("span")) {
+        span.getAnimations().forEach(animation => animation.cancel());
+        span.animate([
+          { clipPath: "inset(0 0 35% 0)", transform: "translateX(-3px)", offset: 0 },
+          { clipPath: "inset(26% 0 8% 0)", transform: "translateX(3px)", offset: .27 },
+          { clipPath: "inset(0 0 8% 0)", transform: "translateX(-1px)", offset: .54 },
+          { clipPath: "inset(0)", transform: "none", offset: .8 },
+          { clipPath: "inset(0)", transform: "none", offset: 1 }
+        ], { duration: 210, easing: "steps(1, end)" });
+      }
+    }
+    for (const event of ["pointerenter", "pointerleave"]) nameSwap.addEventListener(event, glitchName);
   </script>
   <script src="assets/margin-filtrations.js?v=gentle-motion" defer></script>
 </body>
