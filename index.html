@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Akshay A. — undergraduate at the University of Waterloo. Computational projects in persistent homology and Ottoman Turkish paleography.">
   <title>akshay</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Galada&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&display=swap">
   <style>
     /* Crameri esintili: yumuşak adaçayı tonları ve koyu, nötr vurgular. */
     :root {
@@ -94,16 +94,27 @@
       letter-spacing: -0.045em;
       margin-bottom: 16px;
     }
-    .name-swap { display: inline-grid; align-items: baseline; }
-    .name-swap span { grid-area: 1 / 1; transition: opacity 180ms ease; }
+    .name-swap { display: inline-grid; align-items: center; cursor: default; }
+    .name-swap span {
+      grid-area: 1 / 1;
+      transform-origin: left center;
+      transition: opacity 330ms ease, transform 440ms cubic-bezier(.2,.75,.25,1), filter 330ms ease;
+    }
+    .name-latin { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     .name-bengali {
-      font-family: "Galada", "Shonar Bangla", "Noto Serif Bengali", "Nirmala UI", "Bangla Sangam MN", serif;
+      font-family: "Tiro Bangla", "Shonar Bangla", "Noto Serif Bengali", "Nirmala UI", "Bangla Sangam MN", serif;
       font-size: .94em;
       letter-spacing: 0;
       opacity: 0;
+      transform: translateY(.22em) scale(.97);
+      filter: blur(3px);
     }
-    .name-swap:hover .name-latin, .name-swap:focus .name-latin { opacity: 0; }
-    .name-swap:hover .name-bengali, .name-swap:focus .name-bengali { opacity: 1; }
+    @media (hover: hover) {
+      .name-swap:hover .name-latin { opacity: 0; transform: translateY(-.22em) scale(.97); filter: blur(3px); }
+      .name-swap:hover .name-bengali { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .name-swap:focus-visible .name-latin { opacity: 0; transform: translateY(-.22em) scale(.97); filter: blur(3px); }
+    .name-swap:focus-visible .name-bengali { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     .name-swap:focus-visible { outline: 2px solid var(--charcoal-hover); outline-offset: 5px; }
     .affiliation {
       max-width: 640px;
