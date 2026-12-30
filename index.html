@@ -94,21 +94,41 @@
       letter-spacing: -0.045em;
       margin-bottom: 16px;
     }
-    .name-swap { display: inline-grid; align-items: center; cursor: default; }
-    .name-swap span { grid-area: 1 / 1; }
-    .name-latin { opacity: 1; }
+    .name-swap {
+      display: inline-block;
+      position: relative;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: .16em 0;
+      margin: -.16em 0;
+      vertical-align: top;
+      cursor: default;
+    }
+    .name-swap > span {
+      display: block;
+      transition: transform 310ms cubic-bezier(.25,.7,.25,1);
+    }
     .name-bengali {
+      position: absolute;
+      top: .16em;
+      left: 0;
       font-family: "Tiro Bangla", "Shonar Bangla", "Noto Serif Bengali", "Nirmala UI", "Bangla Sangam MN", serif;
-      font-size: .94em;
+      font-size: 1em;
       letter-spacing: 0;
-      opacity: 0;
+      transform: translateY(135%);
+    }
+    .name-bengali-text {
+      display: block;
+      width: max-content;
+      transform-origin: left center;
+      transform: translate(var(--bn-x,0px),var(--bn-y,0px)) scale(var(--bn-sx,1),var(--bn-sy,1));
     }
     @media (hover: hover) {
-      .name-swap:hover .name-latin { opacity: 0; }
-      .name-swap:hover .name-bengali { opacity: 1; }
+      .name-swap:hover .name-latin { transform: translateY(-135%); }
+      .name-swap:hover .name-bengali { transform: translateY(0); }
     }
-    .name-swap:focus-visible .name-latin { opacity: 0; }
-    .name-swap:focus-visible .name-bengali { opacity: 1; }
+    .name-swap:focus-visible .name-latin { transform: translateY(-135%); }
+    .name-swap:focus-visible .name-bengali { transform: translateY(0); }
     .name-swap:focus-visible { outline: 2px solid var(--charcoal-hover); outline-offset: 5px; }
     .affiliation {
       max-width: 640px;
@@ -255,7 +275,7 @@
         <img class="surprised" src="assets/IMG_1171.webp" alt="" width="710" height="1536" aria-hidden="true">
       </button>
       <div>
-        <h1><span class="name-swap" tabindex="0"><span class="name-latin">Akshay A.</span><span class="name-bengali" lang="bn" aria-hidden="true">অক্ষয় অ.</span></span></h1>
+        <h1><span class="name-swap" tabindex="0"><span class="name-latin">Akshay A.</span><span class="name-bengali" aria-hidden="true"><span class="name-bengali-text" lang="bn">অক্ষয় অ.</span></span></span></h1>
         <p class="affiliation">I am currently an undergraduate at the Department of Combinatorics &amp; Optimization, University of Waterloo.</p>
       </div>
     </header>
@@ -288,21 +308,33 @@
       const changed = portrait.classList.toggle("is-surprised");
       portrait.setAttribute("aria-pressed", String(changed));
     });
-    const nameSwap = document.querySelector(".name-swap");
-    function glitchName(event) {
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches || event.pointerType === "touch") return;
-      for (const span of nameSwap.querySelectorAll("span")) {
-        span.getAnimations().forEach(animation => animation.cancel());
-        span.animate([
-          { clipPath: "inset(0 0 35% 0)", transform: "translateX(-3px)", offset: 0 },
-          { clipPath: "inset(26% 0 8% 0)", transform: "translateX(3px)", offset: .27 },
-          { clipPath: "inset(0 0 8% 0)", transform: "translateX(-1px)", offset: .54 },
-          { clipPath: "inset(0)", transform: "none", offset: .8 },
-          { clipPath: "inset(0)", transform: "none", offset: 1 }
-        ], { duration: 210, easing: "steps(1, end)" });
-      }
+    // İki yazının görünür boyutlarını ve merkezlerini eşleştir.
+    const latinName = document.querySelector(".name-latin");
+    const bengaliName = document.querySelector(".name-bengali-text");
+    const nameMetrics = document.createElement("canvas").getContext("2d");
+    function measureName(element) {
+      const style = getComputedStyle(element);
+      nameMetrics.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      if ("letterSpacing" in nameMetrics) nameMetrics.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
+      const m = nameMetrics.measureText(element.textContent);
+      return {
+        width: m.actualBoundingBoxLeft + m.actualBoundingBoxRight || element.offsetWidth,
+        height: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent || element.offsetHeight,
+        left: m.actualBoundingBoxLeft || 0,
+        center: ((m.fontBoundingBoxAscent || 0) - (m.fontBoundingBoxDescent || 0) - m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 2
+      };
     }
-    for (const event of ["pointerenter", "pointerleave"]) nameSwap.addEventListener(event, glitchName);
+    function fitBengaliName() {
+      const a = measureName(latinName), b = measureName(bengaliName);
+      const sx = a.width / b.width, sy = a.height / b.height;
+      bengaliName.style.setProperty("--bn-sx", sx);
+      bengaliName.style.setProperty("--bn-sy", sy);
+      bengaliName.style.setProperty("--bn-x", `${b.left * sx - a.left}px`);
+      bengaliName.style.setProperty("--bn-y", `${a.center - b.center * sy}px`);
+    }
+    fitBengaliName();
+    document.fonts.ready.then(fitBengaliName);
+    window.addEventListener("resize", fitBengaliName, { passive: true });
   </script>
   <script src="assets/margin-filtrations.js?v=gentle-motion" defer></script>
 </body>
