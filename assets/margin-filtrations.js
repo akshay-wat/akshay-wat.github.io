@@ -1,10 +1,18 @@
 // Her kenar uzaklık eşiğinde, her üçgen üç kenarı da mevcut olduğunda eklenir.
+function polygon(n, cx, cy, radius, phase = -Math.PI / 2) {
+  return Array.from({ length: n }, (_, i) => {
+    const a = phase + i * 2 * Math.PI / n;
+    const r = Array.isArray(radius) ? radius[i % radius.length] : radius;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  });
+}
+
 const scenes = [
-  ['ring-complex', [[80, 12], [126, 28], [146, 74], [132, 120], [87, 145], [39, 126], [14, 84], [30, 34]], '#587d70', 116, 19, 61],
-  ['cluster-complex', [[16, 27], [49, 16], [63, 50], [31, 67], [102, 85], [143, 75], [145, 120], [109, 140]], '#9a7957', 112, 20, 56],
-  ['mesh-complex', [[17, 28], [49, 14], [88, 29], [126, 13], [146, 53], [108, 72], [67, 68], [29, 79], [13, 125], [56, 144], [99, 121], [141, 142]], '#6e8a9a', 76, 25, 59],
-  ['twin-complex', [[15, 74], [43, 36], [78, 75], [43, 116], [116, 35], [145, 73], [116, 116]], '#817b96', 98, 22, 63],
-  ['fan-complex', [[20, 78], [41, 34], [79, 14], [120, 35], [145, 79], [120, 126], [79, 146], [40, 126], [80, 82]], '#65887d', 85, 28, 68]
+  ['ring-complex', polygon(10, 80, 80, [67, 51]), '#587d70', 98, 19, 57],
+  ['cluster-complex', [[80, 13], [59, 48], [101, 48], [36, 84], [124, 84], [14, 120], [57, 120], [103, 120], [146, 120]], '#9a7957', 79, 20, 49],
+  ['mesh-complex', [[35, 18], [72, 18], [92, 50], [72, 82], [35, 82], [15, 50], [109, 82], [128, 50], [147, 82], [128, 114], [92, 114], [72, 146], [35, 146], [15, 114]], '#6e8a9a', 66, 25, 48],
+  ['twin-complex', [[80, 80], ...polygon(5, 46, 80, 34, 0).slice(1), ...polygon(5, 114, 80, 34, Math.PI).slice(1)], '#817b96', 69, 22, 48],
+  ['fan-complex', [...polygon(7, 80, 80, 65), ...polygon(7, 80, 80, 32, -Math.PI / 2 + Math.PI / 7)], '#65887d', 66, 28, 51]
 ].map(([id, points, ink, end, offset, still]) => {
   const canvas = document.getElementById(id);
   const distance = (i, j) => Math.hypot(points[i][0] - points[j][0], points[i][1] - points[j][1]);
@@ -34,7 +42,7 @@ function draw(scene, threshold, opacity = 1) {
   ctx.fillStyle = ink;
   for (const [i, j, k, birth] of faces) {
     if (birth > threshold) continue;
-    ctx.globalAlpha = opacity * .15 * appear(threshold, birth);
+    ctx.globalAlpha = opacity * .11 * appear(threshold, birth);
     ctx.beginPath();
     ctx.moveTo(...points[i]);
     ctx.lineTo(...points[j]);
