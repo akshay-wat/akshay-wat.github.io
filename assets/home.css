@@ -178,16 +178,16 @@ h2 {
   height: auto;
   opacity: .78;
 }
-#ring-complex { width: 230px; left: max(142px,calc(50% - 580px)); top: 48px; transform: translateX(-50%); }
-#cluster-complex { width: 236px; right: max(150px,calc(50% - 565px)); top: 62px; transform: translateX(50%); }
-#mesh-complex { width: 270px; left: calc(50% - 495px); top: clamp(215px,calc(100% - 310px),345px); transform: translateX(-50%); opacity: .60; }
-#twin-complex { width: 274px; right: calc(50% - 500px); top: clamp(245px,calc(100% - 320px),402px); transform: translateX(50%); opacity: .66; }
-#fan-complex { width: 220px; left: 45%; bottom: 54px; transform: translateX(-50%); opacity: .57; }
+#ring-complex { width: 208px; left: max(142px,calc(50% - 580px)); top: 48px; transform: translateX(-50%); }
+#cluster-complex { width: 214px; right: max(150px,calc(50% - 565px)); top: 62px; transform: translateX(50%); }
+#mesh-complex { width: 244px; left: calc(50% - 495px); top: clamp(215px,calc(100% - 310px),345px); transform: translateX(-50%); opacity: .60; }
+#twin-complex { width: 246px; right: calc(50% - 500px); top: clamp(245px,calc(100% - 320px),402px); transform: translateX(50%); opacity: .66; }
+#fan-complex { width: 200px; left: 45%; bottom: 54px; transform: translateX(-50%); opacity: .57; }
 @media (max-width: 1159px) {
-  #ring-complex { left: -36px; top: 14px; width: 208px; transform: none; opacity: .19; }
-  #cluster-complex { right: -42px; top: 35px; width: 212px; transform: none; opacity: .17; }
-  #mesh-complex { left: -100px; width: 250px; transform: none; opacity: .50; }
-  #twin-complex { right: -95px; width: 254px; transform: none; opacity: .52; }
+  #ring-complex { left: -30px; top: 14px; width: 190px; transform: none; opacity: .19; }
+  #cluster-complex { right: -36px; top: 35px; width: 192px; transform: none; opacity: .17; }
+  #mesh-complex { left: -90px; width: 225px; transform: none; opacity: .50; }
+  #twin-complex { right: -85px; width: 228px; transform: none; opacity: .52; }
   #fan-complex { left: 50%; }
 }
 /* Masaüstünde görünümü küçült, mobilde okunabilirliği koru. */
@@ -196,10 +196,10 @@ h2 {
 }
 @media (max-width: 720px) {
   main { width: calc(100% - 45px); padding-top: 38px; padding-bottom: clamp(170px,47vw,252px); }
-  #ring-complex { left: auto; right: -65px; top: -60px; width: 178px; opacity: .12; }
+  #ring-complex { left: auto; right: -57px; top: -52px; width: 160px; opacity: .12; }
   #cluster-complex { display: none; }
-  #mesh-complex { left: -105px; top: 310px; width: 217px; opacity: .28; }
-  #twin-complex, #fan-complex { top: auto; bottom: 28px; width: min(40vw,206px); transform: none; opacity: .68; }
+  #mesh-complex { left: -95px; top: 310px; width: 195px; opacity: .28; }
+  #twin-complex, #fan-complex { top: auto; bottom: 28px; width: min(36vw,186px); transform: none; opacity: .68; }
   #twin-complex { right: 5%; }
   #fan-complex { left: 5%; }
   .intro { grid-template-columns: 132px minmax(0,1fr); gap: 24px; padding-bottom: 30px; }

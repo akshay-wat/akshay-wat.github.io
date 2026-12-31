@@ -13,7 +13,7 @@ const scenes = [
   ['mesh-complex', [[35, 18], [72, 18], [92, 50], [72, 82], [35, 82], [15, 50], [109, 82], [128, 50], [147, 82], [128, 114], [92, 114], [72, 146], [35, 146], [15, 114]], '#6e8a9a', 66, 25, 48],
   ['twin-complex', [[80, 80], ...polygon(5, 46, 80, 34, 0).slice(1), ...polygon(5, 114, 80, 34, Math.PI).slice(1)], '#817b96', 69, 22, 48],
   ['fan-complex', [...polygon(7, 80, 80, 65), ...polygon(7, 80, 80, 32, -Math.PI / 2 + Math.PI / 7)], '#65887d', 66, 28, 51]
-].map(([id, points, ink, end, offset, still]) => {
+].map(([id, points, ink, end, offset, still], i) => {
   const canvas = document.getElementById(id);
   const distance = (i, j) => Math.hypot(points[i][0] - points[j][0], points[i][1] - points[j][1]);
   const edges = [], faces = [];
@@ -25,7 +25,14 @@ const scenes = [
       }
     }
   }
-  return { canvas, ctx: canvas.getContext('2d'), points, edges, faces, ink, end, offset, still, x: 0, y: 0 };
+  const rotation = {
+    speed: [.28, .55, .37, .47, .63][i] + Math.random() * .035,
+    phase: Math.random() * 2 * Math.PI,
+    wobble: .10 + Math.random() * .16,
+    wobblePhase: Math.random() * 2 * Math.PI,
+    amplitude: .80 + Math.random() * .20
+  };
+  return { canvas, ctx: canvas.getContext('2d'), points, edges, faces, ink, end, offset, still, rotation, x: 0, y: 0 };
 });
 
 const clamp = x => Math.min(1, Math.max(0, x));
@@ -139,7 +146,9 @@ function animate(now) {
       const phase = (elapsed / cycle + scene.offset * .137) % 1;
       const progress = clamp((phase - .04) / .78);
       const opacity = clamp((1 - phase) / .12);
-      const angle = (narrow.matches ? .045 : .095) * Math.sin(elapsed * .43 + scene.offset * .67);
+      const r = scene.rotation;
+      const angle = (narrow.matches ? .045 : .095) * r.amplitude *
+        (.72 * Math.sin(elapsed * r.speed + r.phase) + .28 * Math.sin(elapsed * r.wobble + r.wobblePhase));
       draw(scene, scene.end * progress, opacity, angle);
     }
   }
