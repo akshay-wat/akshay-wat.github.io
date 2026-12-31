@@ -178,30 +178,34 @@ h2 {
   height: auto;
   opacity: .78;
 }
-#ring-complex { width: 208px; left: max(142px,calc(50% - 580px)); top: 48px; transform: translateX(-50%); }
-#cluster-complex { width: 214px; right: max(150px,calc(50% - 565px)); top: 62px; transform: translateX(50%); }
-#mesh-complex { width: 244px; left: calc(50% - 495px); top: clamp(215px,calc(100% - 310px),345px); transform: translateX(-50%); opacity: .60; }
-#twin-complex { width: 246px; right: calc(50% - 500px); top: clamp(245px,calc(100% - 320px),402px); transform: translateX(50%); opacity: .66; }
-#fan-complex { width: 200px; left: 45%; bottom: 54px; transform: translateX(-50%); opacity: .57; }
+#ring-complex { width: 184px; left: max(142px,calc(50% - 580px)); top: 48px; transform: translateX(-50%); }
+#cluster-complex { width: 188px; right: max(150px,calc(50% - 565px)); top: 62px; transform: translateX(50%); }
+#mesh-complex { width: 214px; left: calc(50% - 495px); top: clamp(215px,calc(100% - 310px),345px); transform: translateX(-50%); opacity: .60; }
+#twin-complex { width: 216px; right: calc(50% - 500px); top: clamp(245px,calc(100% - 320px),402px); transform: translateX(50%); opacity: .66; }
+#fan-complex { width: 178px; left: 50%; bottom: 52px; transform: translateX(-50%); opacity: .57; }
+#kite-complex { width: 162px; left: 24%; bottom: 38px; transform: translateX(-50%); opacity: .58; }
+#nested-complex { width: 164px; right: 24%; bottom: 48px; transform: translateX(50%); opacity: .60; }
 @media (max-width: 1159px) {
-  #ring-complex { left: -30px; top: 14px; width: 190px; transform: none; opacity: .19; }
-  #cluster-complex { right: -36px; top: 35px; width: 192px; transform: none; opacity: .17; }
-  #mesh-complex { left: -90px; width: 225px; transform: none; opacity: .50; }
-  #twin-complex { right: -85px; width: 228px; transform: none; opacity: .52; }
-  #fan-complex { left: 50%; }
+  #ring-complex { left: -25px; top: 14px; width: 170px; transform: none; opacity: .19; }
+  #cluster-complex { right: -30px; top: 35px; width: 172px; transform: none; opacity: .17; }
+  #mesh-complex { left: -80px; width: 198px; transform: none; opacity: .50; }
+  #twin-complex { right: -75px; width: 200px; transform: none; opacity: .52; }
+  #kite-complex, #nested-complex { width: 145px; }
 }
 /* Masaüstünde görünümü küçült, mobilde okunabilirliği koru. */
 @media (min-width: 721px) {
   main { zoom: .8; }
 }
 @media (max-width: 720px) {
-  main { width: calc(100% - 45px); padding-top: 38px; padding-bottom: clamp(170px,47vw,252px); }
-  #ring-complex { left: auto; right: -57px; top: -52px; width: 160px; opacity: .12; }
+  main { width: calc(100% - 45px); padding-top: 38px; padding-bottom: clamp(245px,72vw,320px); }
+  #ring-complex { left: auto; right: -49px; top: -44px; width: 140px; opacity: .12; }
   #cluster-complex { display: none; }
-  #mesh-complex { left: -95px; top: 310px; width: 195px; opacity: .28; }
-  #twin-complex, #fan-complex { top: auto; bottom: 28px; width: min(36vw,186px); transform: none; opacity: .68; }
-  #twin-complex { right: 5%; }
-  #fan-complex { left: 5%; }
+  #mesh-complex { left: -85px; top: 310px; width: 172px; opacity: .28; }
+  #twin-complex, #fan-complex, #kite-complex, #nested-complex { top: auto; width: min(30vw,138px); transform: none; opacity: .68; }
+  #twin-complex, #fan-complex { bottom: calc(46px + min(30vw,138px)); }
+  #kite-complex, #nested-complex { bottom: 28px; }
+  #fan-complex, #kite-complex { left: 12%; }
+  #twin-complex, #nested-complex { right: 12%; }
   .intro { grid-template-columns: 132px minmax(0,1fr); gap: 24px; padding-bottom: 30px; }
   .portrait { width: 132px; height: 132px; }
   h1 { font-size: 42px; margin-bottom: 10px; }

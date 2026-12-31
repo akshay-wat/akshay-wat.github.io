@@ -12,7 +12,9 @@ const scenes = [
   ['cluster-complex', [[80, 13], [59, 48], [101, 48], [36, 84], [124, 84], [14, 120], [57, 120], [103, 120], [146, 120]], '#9a7957', 79, 20, 49],
   ['mesh-complex', [[35, 18], [72, 18], [92, 50], [72, 82], [35, 82], [15, 50], [109, 82], [128, 50], [147, 82], [128, 114], [92, 114], [72, 146], [35, 146], [15, 114]], '#6e8a9a', 66, 25, 48],
   ['twin-complex', [[80, 80], ...polygon(5, 46, 80, 34, 0).slice(1), ...polygon(5, 114, 80, 34, Math.PI).slice(1)], '#817b96', 69, 22, 48],
-  ['fan-complex', [...polygon(7, 80, 80, 65), ...polygon(7, 80, 80, 32, -Math.PI / 2 + Math.PI / 7)], '#65887d', 66, 28, 51]
+  ['fan-complex', [...polygon(7, 80, 80, 65), ...polygon(7, 80, 80, 32, -Math.PI / 2 + Math.PI / 7)], '#65887d', 66, 28, 51],
+  ['kite-complex', [[80, 12], [48, 45], [112, 45], [15, 80], [48, 80], [80, 80], [112, 80], [145, 80], [48, 115], [112, 115], [80, 148]], '#8f7d88', 62, 31, 48],
+  ['nested-complex', [...polygon(3, 80, 80, 67), ...polygon(3, 80, 80, 39, Math.PI / 2), ...polygon(3, 80, 80, 15)], '#87906f', 82, 33, 59]
 ].map(([id, points, ink, end, offset, still], i) => {
   const canvas = document.getElementById(id);
   const distance = (i, j) => Math.hypot(points[i][0] - points[j][0], points[i][1] - points[j][1]);
@@ -26,7 +28,7 @@ const scenes = [
     }
   }
   const rotation = {
-    speed: [.28, .55, .37, .47, .63][i] + Math.random() * .035,
+    speed: [.28, .55, .37, .47, .63, .32, .43][i] + Math.random() * .035,
     phase: Math.random() * 2 * Math.PI,
     wobble: .10 + Math.random() * .16,
     wobblePhase: Math.random() * 2 * Math.PI,
