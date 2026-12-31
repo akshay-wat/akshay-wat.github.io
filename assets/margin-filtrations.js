@@ -31,10 +31,13 @@ const scenes = [
 const clamp = x => Math.min(1, Math.max(0, x));
 const appear = (threshold, birth) => clamp((threshold - birth) / 7);
 
-function draw(scene, threshold, opacity = 1) {
+function draw(scene, threshold, opacity = 1, angle = 0) {
   const { ctx, points, edges, faces, ink } = scene;
   ctx.setTransform(3, 0, 0, 3, 0, 0);
   ctx.clearRect(0, 0, 160, 160);
+  ctx.translate(80, 80);
+  ctx.rotate(angle);
+  ctx.translate(-80, -80);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
@@ -136,7 +139,8 @@ function animate(now) {
       const phase = (elapsed / cycle + scene.offset * .137) % 1;
       const progress = clamp((phase - .04) / .78);
       const opacity = clamp((1 - phase) / .12);
-      draw(scene, scene.end * progress, opacity);
+      const angle = (narrow.matches ? .045 : .095) * Math.sin(elapsed * .43 + scene.offset * .67);
+      draw(scene, scene.end * progress, opacity, angle);
     }
   }
   if (redraw) lastDraw = now;
