@@ -14,10 +14,16 @@
   --sans: "Aptos", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 * { box-sizing: border-box; }
-html { min-height: 100%; }
+html {
+  min-height: 100%;
+  background: var(--page);
+  overscroll-behavior: none;
+}
 body {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
   isolation: isolate;
   margin: 0;
   background: var(--page);
@@ -159,6 +165,7 @@ h2 {
   inset: 0;
   z-index: 0;
   overflow: hidden;
+  overflow: clip;
   pointer-events: none;
 }
 .topology-backdrop canvas {
@@ -171,7 +178,7 @@ h2 {
 #cluster-complex { width: 252px; right: calc(50% - 565px); top: 70px; transform: translateX(50%); }
 #mesh-complex { width: 290px; left: calc(50% - 495px); top: 345px; transform: translateX(-50%); opacity: .60; }
 #twin-complex { width: 294px; right: calc(50% - 500px); top: 402px; transform: translateX(50%); opacity: .66; }
-#fan-complex { width: 236px; left: 44%; top: max(620px,calc(100vh - 265px)); transform: translateX(-50%); opacity: .57; }
+#fan-complex { width: 236px; left: 44%; bottom: 66px; transform: translateX(-50%); opacity: .57; }
 @media (max-width: 1159px) {
   #ring-complex { left: -36px; top: 14px; width: 208px; transform: none; opacity: .19; }
   #cluster-complex { right: -42px; top: 35px; width: 212px; transform: none; opacity: .17; }
@@ -188,7 +195,7 @@ h2 {
   #ring-complex { left: auto; right: -65px; top: -60px; width: 178px; opacity: .12; }
   #cluster-complex { display: none; }
   #mesh-complex { left: -105px; top: 310px; width: 217px; opacity: .28; }
-  #twin-complex, #fan-complex { top: auto; bottom: 18px; width: min(42vw,218px); transform: none; opacity: .68; }
+  #twin-complex, #fan-complex { top: auto; bottom: 26px; width: min(42vw,218px); transform: none; opacity: .68; }
   #twin-complex { right: 5%; }
   #fan-complex { left: 5%; }
   .intro { grid-template-columns: 132px minmax(0,1fr); gap: 24px; padding-bottom: 30px; }
