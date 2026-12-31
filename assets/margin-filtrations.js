@@ -75,6 +75,7 @@ function draw(scene, threshold, opacity = 1) {
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const narrow = matchMedia('(max-width: 720px)');
+const backdrop = document.querySelector('.topology-backdrop');
 const cycle = 11;
 let pointer = null;
 let frame;
@@ -89,14 +90,15 @@ document.documentElement.addEventListener('pointerleave', () => { pointer = null
 window.addEventListener('blur', () => { pointer = null; });
 
 // Kompleksin tamamı ötelenir; öteleme vektörü daima belirlenen yarıçapın içindedir.
-function float(scene, elapsed, dt) {
-  const radius = narrow.matches ? 24 : 64;
+function float(scene, elapsed, dt, boundary) {
+  const radius = narrow.matches ? 18 : 40;
+  const box = scene.canvas.getBoundingClientRect();
+  const anchor = { left: box.left - scene.x, right: box.right - scene.x, top: box.top - scene.y, bottom: box.bottom - scene.y };
   const angle = elapsed * .525 + scene.offset;
   let x = radius * .55 * Math.cos(angle);
   let y = radius * .46 * Math.sin(elapsed * .42 + scene.offset * 1.4);
 
   if (pointer) {
-    const box = scene.canvas.getBoundingClientRect();
     const dx = box.x + box.width / 2 - pointer.x;
     const dy = box.y + box.height / 2 - pointer.y;
     const distance = Math.hypot(dx, dy);
@@ -114,6 +116,9 @@ function float(scene, elapsed, dt) {
   const scale = Math.min(1, radius / (Math.hypot(scene.x, scene.y) || 1));
   scene.x *= scale;
   scene.y *= scale;
+  const bounded = (value, lo, hi) => Math.max(Math.min(0, lo), Math.min(Math.max(0, hi), value));
+  scene.x = bounded(scene.x, boundary.left - anchor.left, boundary.right - anchor.right);
+  scene.y = bounded(scene.y, boundary.top - anchor.top, boundary.bottom - anchor.bottom);
 }
 
 function animate(now) {
@@ -123,7 +128,8 @@ function animate(now) {
   lastFrame = now;
   const redraw = now - lastDraw >= 16;
   const visible = scenes.filter(scene => scene.canvas.getClientRects().length);
-  for (const scene of visible) float(scene, elapsed, dt);
+  const boundary = backdrop.getBoundingClientRect();
+  for (const scene of visible) float(scene, elapsed, dt, boundary);
   for (const scene of visible) {
     scene.canvas.style.translate = `${scene.x.toFixed(2)}px ${scene.y.toFixed(2)}px`;
     if (redraw) {
