@@ -83,7 +83,7 @@ body.controls-open #notesPanel{bottom:130px}
 <script>"use strict";
 // Shared visual scene definitions. All diagrams use real vector primitives.
 // Browser and native Manim timeline are generated from these same functions.
-const THEME={BG:"#f9f7f1",INK:"#233740",MUTED:"#66777c",FAINT:"#b1c2c3",TEAL:"#216f73",BLUE:"#506a84",AMBER:"#b9603b",PALE:"#d5e9e6",LIGHT:"#e5e9e6",RULE:"#c8cfca"};
+const THEME={BG:"#f9f7f1",INK:"#233740",MUTED:"#50636a",FAINT:"#a3b6b8",TEAL:"#20696e",BLUE:"#425c7c",AMBER:"#a34e30",PALE:"#d5e9e6",LIGHT:"#e5e9e6",RULE:"#bdc9c4"};
 const {BG,INK,MUTED,FAINT,TEAL,BLUE,AMBER,PALE,LIGHT,RULE}=THEME;
 const W=1440,H=810,N=DATA.n;
 let lang="en", recording=null;
@@ -170,7 +170,7 @@ function lattice(c,cx,cy,n,step,cut,alpha=1){
   if(i<n-1)ln(c,ps(i,j),ps(i+1,j),i===n/2-1?AMBER:FAINT,i===n/2-1?2+2*cut:2,i===n/2-1?mix(.4,1,cut)*alpha:alpha);
   if(j<n-1)ln(c,ps(i,j),ps(i,j+1),FAINT,2,alpha);
  }
- for(let j=0;j<n;j++)for(let i=0;i<n;i++)circle(c,ps(i,j),n>6?4.8:7.5,i<n/2?TEAL:BLUE,null,1,alpha);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const r=n>6?4.8:7.5;circle(c,ps(i,j),r,i<n/2?TEAL:PAPER,i<n/2?null:BLUE,i<n/2?1:1.8,alpha);}
  ln(c,[cx,y-step*.45],[cx,y+(n-1)*step+step*.45],MUTED,1.5,.8*cut*alpha,[6,7])
 }
 function gridScaling(c,t){
@@ -501,8 +501,17 @@ function references(c,t){
  [L("Quantum LDPC codes","Codes LDPC quantiques"),"Evra, Kaufman & Zémor (2020), arXiv:2004.07935","Panteleev & Kalachev (2021), arXiv:2111.03654","Leverrier & Zémor (2022), arXiv:2202.13641 / 2208.05537"],
  [L("Distance and physical locality","Distance et localité physique"),"Mittal, Srivastava, Tulsiani & Wootters (2026), arXiv:2610.02648","Bravyi, Poulin & Terhal (2010), arXiv:0909.5200"]
  ];
- let y=220;items.forEach(item=>{bold(c,item[0],90,y,23,TEAL,"left");y+=37;for(let line of item.slice(1)){text(c,line,90,y,25,INK,"left","serif");y+=42}y+=35});
- center(c,L("References are for independent reading, not part of the timed talk.","Les références sont proposées pour la lecture, hors du temps de parole."),720,758,20,MUTED,"sans");
+ const rows=[{y:217,div:335},{y:382,div:535},{y:582,div:null}];
+ items.forEach((item,i)=>{
+   const {y,div}=rows[i];
+   const headings=i===0?[L("Expansion and","Expansion et"),"trickle-down"]:
+     i===1?[L("Quantum LDPC","Codes LDPC"),L("codes","quantiques")]:
+     [L("Distance and","Distance et"),L("physical locality","localité physique")];
+   headings.forEach((h,j)=>text(c,h,88,y+j*30,23,TEAL,"left","sans","600"));
+   item.slice(1).forEach((line,j)=>text(c,line,430,y+j*42,fitSize(c,line,910,26,"serif"),INK,"left","serif"));
+   if(div)rule(c,86,1354,div,.82);
+ });
+
 }
 
 const REFERENCES={
@@ -607,9 +616,30 @@ const mathLabelMap={"|ψ⟩":"ket","|00⟩":"ket00","|11⟩":"ket11","|01⟩":"k
 const baseText=text;
 text=function(c,s,x,y,size=24,color=INK,align="left",face="sans",weight="400",alpha=1){if(mathLabelMap[s])tex(c,mathLabelMap[s],x,y,size,color,alpha,align);else baseText(c,s,x,y,size,color,align,face,weight,alpha)};
 // Slightly heavier mathematical linework and a precise, restrained two-font hierarchy.
-head=function(c,section,title,desc){text(c,section,82,51,18,TEAL,"left","sans","600");text(c,title,82,110,49,INK,"left","serif");if(desc)text(c,desc,84,153,23,MUTED);};
-foot=function(c,line1,line2=""){rule(c,82,1358,703);center(c,line1,720,742,26,INK);if(line2)center(c,line2,720,775,18,MUTED,"sans");};
-function panelLabel(c,title,sub,x,y,a=1){center(c,title,x,y,29,INK,"serif",a);if(sub)center(c,sub,x,y+32,19,MUTED,"sans",a);}
+function fitSize(c,s,maxWidth,size,face="sans",weight="400"){
+  c.save();c.font=weight+" "+size+"px "+(face==="serif"?"Georgia, Cambria, serif":"Segoe UI, Arial, sans-serif");
+  const w=c.measureText(s).width;c.restore();return w>maxWidth?Math.floor(size*maxWidth/w*2)/2:size;
+}
+head=function(c,section,title,desc){
+  text(c,section,82,51,19,TEAL,"left","sans","600");
+  text(c,title,82,109,fitSize(c,title,1276,49,"serif"),INK,"left","serif");
+  if(desc)text(c,desc,82,153,fitSize(c,desc,1276,24),MUTED);
+};
+foot=function(c,line1,line2=""){
+  rule(c,82,1358,703);
+  center(c,line1,720,line2?740:751,fitSize(c,line1,1260,27,"serif"),INK,"serif");
+  if(line2)center(c,line2,720,776,fitSize(c,line2,1256,20),MUTED,"sans");
+};
+source=function(c,s){text(c,s,1356,682,fitSize(c,s,670,18),MUTED,"right","sans")};
+function panelLabel(c,title,sub,x,y,a=1){center(c,title,x,y,27,INK,"serif",a);if(sub)center(c,sub,x,y+32,20,MUTED,"sans",a);}
+// Redundant marker geometry makes the plot readable without hue perception.
+function diamondDot(c,p,r=9,col=TEAL,a=1){
+  const shape=s=>[[p[0],p[1]-s],[p[0]+s,p[1]],[p[0],p[1]+s],[p[0]-s,p[1]]];
+  poly(c,shape(r+3),PAPER,null,1,.9*a);poly(c,shape(r),col,null,1,a);
+}
+function outsideDot(c,p,r=7,a=1){
+  circle(c,p,r+3,PAPER,null,1,.9*a);circle(c,p,r,PAPER,BLUE,2.3,a);
+}
 
 // 01 · The cover is a single, slowly unfolding combinatorial object, not a collage.
 function atelierCover(c,t){
@@ -643,7 +673,9 @@ function atelierEncoding(c,t){
  const conn=Array.from({length:24},(_,j)=>[j,(j+1)%24]).concat(Array.from({length:18},(_,j)=>[j,j+6]));
  conn.forEach(([i,j],k)=>{if(j===i+1&&i%6===5)return;let a=stagger(enc,k,conn.length,.76);ln(c,ps[i],ps[j],FAINT,1.7,a*(gone.has(i)||gone.has(j)?1-.72*erase:1));});
  ps.forEach((q,j)=>{let a=stagger(enc,j,24,.72),p=cubic(start,[366,407],[q[0]-126,q[1]],q,a);if(a>0&&a<.999)stream(c,start,q,a,TEAL,(j%4-1.5)*29,6,.7);if(a>.72){let z=clamp((a-.72)/.28);circle(c,q,17,PALE,TEAL,1.9,z);if(gone.has(j)){circle(c,q,17,BG,AMBER,2,erase*z);cross(c,q,8,AMBER,2.2,erase*z)}else{circle(c,q,17,TEAL,null,1,.82*rec);if(rec>0&&rec<1)stream(c,q,end,stagger(rec,j,24,.72),TEAL,(j%6-2.5)*14,4,.47)}}});
- center(c,L("Encoding","Encodage"),355,237,20,TEAL,"sans",enc);center(c,L("24 physical qubits · schematic","24 qubits physiques · schéma"),715,606,24,MUTED,"sans",enc);
+ arrow(c,[296,407],[432,407],TEAL,2.8,enc);
+ center(c,L("Encoding","Encodage"),364,378,21,TEAL,"sans",enc);
+ arrow(c,[991,407],[1113,407],TEAL,2.8,rec);center(c,L("24 physical qubits · schematic","24 qubits physiques · schéma"),715,606,24,MUTED,"sans",enc);
  center(c,L("10 known erasures","10 effacements connus"),715,222,28,AMBER,"serif",erase);
  circle(c,end,75,PALE,TEAL,2,rec);ring(c,end,90,rec,TEAL,1.8,.65);tex(c,"ket",end[0],end[1]+17,51,INK,rec);center(c,L("Recovery","Récupération"),end[0],532,24,INK,"serif",rec);
  foot(c,L("The erased subsystem reveals no logical information.","Le sous-système effacé ne révèle aucune information logique."),L("Exact recovery from a correctable erasure. The arrangement and erased positions are illustrative.","Récupération exacte après un effacement corrigeable. Les positions et les effacements sont illustratifs."));
@@ -671,11 +703,12 @@ function atelierGrid(c,t){
  const p=move(t,.5,3.2),q=move(t,3.5,6.5);tex(c,"n4",385,220,35);tex(c,"n8",1050,220,35,INK,p);
  lattice(c,385,414,4,87,1);const n=8,s=42,x=1050-3.5*s,y=414-3.5*s;
  const dst=(i,j)=>[x+i*s,y+j*s],st=(i,j)=>[385+(Math.floor(i/2)-1.5)*87,414+(Math.floor(j/2)-1.5)*87],pos=(i,j)=>lerp(st(i,j),dst(i,j),p);
- for(let j=0;j<8;j++)for(let i=0;i<8;i++){let pt=pos(i,j);if(i<7)sweep(c,pt,pos(i+1,j),p,i===3?AMBER:FAINT,i===3?3:1.8,p);if(j<7)sweep(c,pt,pos(i,j+1),p,FAINT,1.8,p);circle(c,pt,mix(6,5,p),i<4?TEAL:BLUE,null,1,p);}
- rect(c,x-18,y-18,4*s,8*s,PALE,null,1,.23*q);ln(c,[1050,y-26],[1050,y+7*s+26],MUTED,1.8,q,[6,6]);
+ rect(c,x-18,y-18,4*s,8*s,PALE,null,1,.52*q);
+ for(let j=0;j<8;j++)for(let i=0;i<8;i++){let pt=pos(i,j);if(i<7)sweep(c,pt,pos(i+1,j),p,i===3?AMBER:FAINT,i===3?3:1.8,p);if(j<7)sweep(c,pt,pos(i,j+1),p,FAINT,1.8,p);circle(c,pt,mix(6,5,p),i<4?TEAL:PAPER,i<4?null:BLUE,i<4?1:1.5,p);}
+ ln(c,[1050,y-26],[1050,y+7*s+26],MUTED,1.8,q,[6,6]);
  arrow(c,[577,413],[817,413],MUTED,2.6,p);center(c,L("Subdivide","Subdiviser"),700,389,20,MUTED,"sans",p);
- center(c,L("8 vertices on the left","8 sommets à gauche"),385,626,22);center(c,L("32 vertices on the left","32 sommets à gauche"),1050,626,22,INK,"sans",p);
- tex(c,"ratio4",385,682,35,AMBER,q);tex(c,"ratio8",1050,682,35,AMBER,q);
+ center(c,L("8 vertices on the left","8 sommets à gauche"),385,615,23,INK,"sans");center(c,L("32 vertices on the left","32 sommets à gauche"),1050,615,23,INK,"sans",p);
+ tex(c,"ratio4",385,669,39,AMBER,q);tex(c,"ratio8",1050,669,39,AMBER,q);
  foot(c,L("The boundary-to-volume ratio shrinks.","Le rapport frontière sur volume diminue."),L("Doubling the side gives four times the vertices but only twice the cut edges.","Doubler le côté quadruple le nombre de sommets, mais ne fait que doubler les arêtes de coupe."));
 }
 
@@ -847,16 +880,16 @@ function atelierHomology(c,t){
 }
 function atelierTanner(c,t){
  clear(c);head(c,L("Expander codes","Codes expanseurs"),L("Local constraints spread a disagreement","Les contraintes locales propagent un désaccord"),L("Put a bit on each edge and an error-correcting code at each vertex.","Plaçons un bit sur chaque arête et un code correcteur à chaque sommet."));
- const p=[move(t,.4,2.4),move(t,2.7,4.8),move(t,5.1,7.8)],ps=positions(430,423,195),edges=DATA.strong.edges;
+ const p=[move(t,.4,2.4),move(t,2.7,4.8),move(t,5.1,7.8)],ps=positions(430,417,188),edges=DATA.strong.edges;
  const start=edges[3],roots=new Set(start),dist=Array(N).fill(99);start.forEach(v=>dist[v]=0);for(let k=0;k<N;k++)edges.forEach(([i,j])=>{dist[i]=Math.min(dist[i],dist[j]+1);dist[j]=Math.min(dist[j],dist[i]+1)});
  edges.forEach(([i,j],k)=>{let a=ps[i],b=ps[j],m=lerp(a,b,.5),d=Math.min(dist[i],dist[j])+1,q=(i===start[0]&&j===start[1])?p[0]:d===1?p[1]:d===2?p[2]*.8:0;ln(c,a,b,FAINT,2);circle(c,m,3.6,MUTED);if(q){sweep(c,a,b,q,AMBER,3.6,q);if(q<1)badgeDot(c,lerp(a,b,q),5,AMBER,q);}});
  ps.forEach((q,i)=>{badgeDot(c,q,6.5,roots.has(i)?AMBER:TEAL);if(dist[i]<2)ring(c,q,13,p[Math.min(2,dist[i]+1)],AMBER,1.7,.75)});
- panelLabel(c,L("A graph of local checks","Un graphe de contrôles locaux"),"",430,653);
+ panelLabel(c,L("A graph of local checks","Un graphe de contrôles locaux"),"",430,661);
  let o=[1050,419],leaves=[[900,306],[1200,306],[1050,562]];leaves.forEach((q,i)=>{ln(c,o,q,i===0?AMBER:TEAL,3.2,.88);badgeDot(c,q,9,TEAL);tex(c,"b"+(i+1),(q[0]+o[0])/2+(i===2?48:0),(q[1]+o[1])/2+(i===2?10:-33),33,i===0?AMBER:INK);if(i>0)sweep(c,o,q,p[1],AMBER,5,p[1]);});
  circle(c,o,40,PALE,TEAL,2.5);center(c,"C",o[0],o[1]+13,37,TEAL);ring(c,o,52,p[1],AMBER,2.1);
  text(c,L("Local code at a vertex","Code local en un sommet"),1050,242,27,INK,"center","serif");
- arrow(c,[677,420],[820,420],MUTED,2.6,p[0]);center(c,L("Local constraint","Contrainte locale"),751,392,19,MUTED,"sans",p[0]);
- center(c,L("Differences propagate through local constraints.","Les différences se propagent par les contraintes locales."),1050,648,21,AMBER,"sans",p[2]);
+ arrow(c,[677,420],[820,420],MUTED,2.6,p[0]);center(c,L("Local constraint","Contrainte locale"),751,392,21,MUTED,"sans",p[0]);
+ center(c,L("Differences propagate through local constraints.","Les différences se propagent par les contraintes locales."),1050,648,fitSize(c,L("Differences propagate through local constraints.","Les différences se propagent par les contraintes locales."),620,22),AMBER,"sans",p[2]);
  foot(c,L("Expansion makes small isolated disagreements difficult.","L’expansion rend difficiles les désaccords isolés."),L("Good local codes and graph expansion together give the mechanism.","De bons codes locaux et l’expansion du graphe donnent ce mécanisme."));
 }
 function atelierCSS(c,t){
@@ -902,30 +935,53 @@ function atelierMilestones(c,t){
  clear(c);head(c,L("Designing quantum codes","Conception des codes quantiques"),L("Breaking the square-root barrier","Franchir la barrière de la racine carrée"),L("High-dimensional geometry helped overcome a long-standing distance barrier.","La géométrie en haute dimension a permis de dépasser une barrière de longue date."));
  const p=[move(t,.2,2),move(t,2.3,4.4),move(t,4.7,7.1)],xs=[270,720,1170],ys=[465,402,300],years=["2009","2020","2021"],authors=["Tillich & Zémor","Evra, Kaufman & Zémor","Panteleev & Kalachev"],keys=["sqrt","sqrtlog","linear"];
  ln(c,[130,610],[1305,610],RULE,1.5);for(let i=0;i<3;i++){
-  let x=xs[i],y=ys[i],q=p[i];rect(c,x-108,mix(610,y,q),216,610-mix(610,y,q),[MIST,PALE,"#bddbd6"][i],null,1,.7*q);ln(c,[x-108,y],[x+108,y],i===2?TEAL:BLUE,3.5,q);tex(c,keys[i],x,y-27,44,i===2?TEAL:INK,q);text(c,years[i],x,230,23,MUTED,"center","sans","600",q);center(c,authors[i],x,647,24,INK,"serif",q);center(c,[L("Positive rate","Taux positif"),L("HDX + classical codes","HDX + codes classiques"),L("Positive rate, linear distance","Taux positif, distance linéaire")][i],x,680,18,MUTED,"sans",q);if(i<2&&p[i+1])arrow(c,[x+124,y-1],[xs[i+1]-124,ys[i+1]],MUTED,2.5,p[i+1]);}
+  let x=xs[i],y=ys[i],q=p[i];rect(c,x-108,mix(610,y,q),216,610-mix(610,y,q),[MIST,PALE,"#bddbd6"][i],null,1,.7*q);ln(c,[x-108,y],[x+108,y],i===2?TEAL:BLUE,3.5,q);tex(c,keys[i],x,y-27,44,i===2?TEAL:INK,q);text(c,years[i],x,230,23,MUTED,"center","sans","600",q);center(c,authors[i],x,647,24,INK,"serif",q);center(c,[L("Positive rate","Taux positif"),L("HDX + classical codes","HDX + codes classiques"),L("Positive rate, linear distance","Taux positif, distance linéaire")][i],x,680,20,MUTED,"sans",q);if(i<2&&p[i+1])arrow(c,[x+124,y-1],[xs[i+1]-124,ys[i+1]],MUTED,2.5,p[i+1]);}
  foot(c,L("Asymptotically good quantum LDPC codes exist.","Il existe des codes LDPC quantiques asymptotiquement bons."),L("Schematic growth orders, not a quantitative plot. The 2020 construction does not assert positive rate.","Ordres de croissance schématiques. La construction de 2020 n’affirme pas un taux positif."));
 }
 function atelierGV(c,t){
  clear(c);head(c,L("Random quantum LDPC codes","Codes LDPC quantiques aléatoires"),L("What does sparsity cost?","Quel est le coût de la faible densité ?"),L("At a fixed rate, random stabilizer codes give a distance benchmark.","À taux fixé, les codes stabilisateurs aléatoires donnent une référence de distance."));
  const x0=169,x1=960,y0=605,y1=228,X=r=>mix(x0,x1,r),Y=d=>mix(y0,y1,d/.22),show=move(t,.35,2.6),pick=move(t,2.9,4.8),close=move(t,5.1,7.8);const R=.35,delta=gvDelta(R),eps=mix(.065,.018,close);
- for(let r of [0,.25,.5,.75,1]){ln(c,[X(r),y0],[X(r),y1],RULE,1,.68);center(c,r.toFixed(2),X(r),y0+31,18,MUTED,"sans")};for(let v of [0,.05,.1,.15,.2]){ln(c,[x0,Y(v)],[x1,Y(v)],RULE,1,.68);text(c,v.toFixed(2),x0-12,Y(v)+6,18,MUTED,"right")}
+ for(let r of [0,.25,.5,.75,1]){ln(c,[X(r),y0],[X(r),y1],RULE,1,.68);center(c,r.toFixed(2),X(r),y0+31,20,MUTED,"sans")};for(let v of [0,.05,.1,.15,.2]){ln(c,[x0,Y(v)],[x1,Y(v)],RULE,1,.68);text(c,v.toFixed(2),x0-12,Y(v)+6,20,MUTED,"right")}
  arrow(c,[x0,y0],[x1+13,y0],MUTED,2);arrow(c,[x0,y0],[x0,y1-14],MUTED,2);text(c,L("Relative distance","Distance relative"),x0-6,y1-27,22,INK);center(c,L("Rate R","Taux R"),565,663,22,INK,"sans");
- const pts=Array.from({length:101},(_,k)=>[X(k/100),Y(gvDelta(k/100))]);drawTrace(c,pts,show,TEAL,4.1,1);if(show>0&&show<1)badgeDot(c,pts[Math.floor(show*100)],6,TEAL);text(c,L("Quantum GV bound","Borne GV quantique"),585,321,23,TEAL,"center","serif","400",show);
- tex(c,"gv",1187,280,29,INK,show);center(c,L("Sparse checks","Contrôles peu denses"),1187,366,28,INK,"serif",close);tex(c,"oeps",1187,442,59,AMBER,close);center(c,L("Arbitrarily close","Aussi proche que voulu"),1187,496,22,MUTED,"sans",close);
+ const pts=Array.from({length:101},(_,k)=>[X(k/100),Y(gvDelta(k/100))]);drawTrace(c,pts,show,TEAL,4.1,1);if(show>0&&show<1)badgeDot(c,pts[Math.floor(show*100)],6,TEAL);text(c,L("Quantum GV bound","Borne GV quantique"),585,321,25,TEAL,"center","sans","400",show);
+ tex(c,"gv",1187,280,29,INK,show);center(c,L("Sparse checks","Contrôles peu denses"),1187,366,28,INK,"serif",close);tex(c,"oeps",1187,442,54,AMBER,close);center(c,L("Arbitrarily close","Aussi proche que voulu"),1187,496,22,MUTED,"sans",close);
  let a=[X(R),Y(delta)],b=[X(R),Y(delta-eps)];ln(c,[X(R),y0],a,MUTED,2,pick,[5,5]);badgeDot(c,a,8,TEAL,pick);badgeDot(c,b,8,AMBER,close);ln(c,[a[0]-28,a[1]],[b[0]-28,b[1]],AMBER,2.6,close);ln(c,[a[0]-34,a[1]],[a[0]-22,a[1]],AMBER,2.1,close);ln(c,[b[0]-34,b[1]],[b[0]-22,b[1]],AMBER,2.1,close);tex(c,"epsilon",a[0]-44,(a[1]+b[1])/2+7,25,AMBER,close);
  ln(c,[a[0]+10,a[1]],[a[0]+105,a[1]-25],TEAL,1.7,pick);tex(c,"gvdelta",a[0]+115,a[1]-18,29,TEAL,pick,"left");ln(c,[b[0]-10,b[1]],[b[0]-79,b[1]+39],AMBER,1.7,close);tex(c,"gvapprox",b[0]-88,b[1]+45,29,AMBER,close,"right");
  source(c,"Mittal, Srivastava, Tulsiani & Wootters (2026)");foot(c,L("Sparse quantum codes can approach the quantum GV bound.","Les codes quantiques peu denses peuvent approcher la borne GV quantique."),L("The bound is an achievability benchmark; the highlighted rate and gap are illustrative.","La borne est une référence d’existence ; le taux et l’écart sont illustratifs."));
 }
 function atelierMittal(c,t){
  clear(c);head(c,L("Random quantum LDPC codes","Codes LDPC quantiques aléatoires"),L("Redistribute, then encode locally","Redistribuer, puis encoder localement"),L("Expander amplification controls degeneracy; random inner codes approach the GV benchmark.","L'amplification par expanseur contrôle la dégénérescence ; les codes internes aléatoires approchent GV."));
- const a=move(t,.5,3.1),b=move(t,3.4,6.2),last=move(t,6.5,8.9),cs=[TEAL,BLUE,AMBER,"#8da9a7"],xs=[247,720,1193],ys=[298,382,466,550];
+ const a=move(t,.5,3.1),b=move(t,3.4,6.2),last=move(t,6.5,8.9),cs=[TEAL,BLUE,AMBER,"#697d78"],xs=[247,720,1193],ys=[298,382,466,550];
  const p1=[],p2=[],p3=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++){p1.push([xs[0]-65+j*43,ys[i]]);p2.push([xs[1]-65+i*43,ys[j]]);p3.push([xs[2]-65+i*43,ys[j]]);}
  [0,1,2].forEach(k=>ys.forEach(y=>rect(c,xs[k]-99,y-29,198,58,PAPER,RULE,1.6,k===0?1:k===1?a:b)));
- for(let i=0;i<16;i++){let col=cs[Math.floor(i/4)],q=stagger(a,i,16,.73),z=stagger(b,i,16,.73);badgeDot(c,p1[i],8,col,1-.63*a);if(q)stream(c,p1[i],p2[i],q,col,(i%4-1.5)*64,7,.93);if(q>.99)badgeDot(c,p2[i],8,col,1-.65*b);if(z)stream(c,p2[i],p3[i],z,col,(i%4-1.5)*50,7,1-.85*last);}
+ const dashes=[null,[9,5],[2,5],[14,5,3,5]];
+ function groupDot(p,j,col,alpha){
+   if(j===0)badgeDot(c,p,8,col,alpha);
+   else if(j===1){rect(c,p[0]-10,p[1]-10,20,20,PAPER,null,1,.9*alpha);rect(c,p[0]-7,p[1]-7,14,14,col,null,1,alpha)}
+   else if(j===2)diamondDot(c,p,10,col,alpha);
+   else {poly(c,[[p[0],p[1]-11],[p[0]+10,p[1]+8],[p[0]-10,p[1]+8]],PAPER,null,1,.95*alpha);poly(c,[[p[0],p[1]-8],[p[0]+7,p[1]+6],[p[0]-7,p[1]+6]],col,null,1,alpha);}
+ }
+ function routed(p,q,z,col,bend,dash,alpha){
+   if(z<=.001)return;
+   const d=[q[0]-p[0],q[1]-p[1]],u=Math.hypot(...d)||1,n=[-d[1]/u,d[0]/u];
+   const k=[p[0]+d[0]*.31+n[0]*bend,p[1]+d[1]*.31+n[1]*bend],
+         l=[p[0]+d[0]*.68+n[0]*bend,p[1]+d[1]*.68+n[1]*bend];
+   drawTrace(c,curvePts(p,k,l,q,28),z,col,1.9,alpha,dash);
+   if(z<.998)badgeDot(c,cubic(p,k,l,q,z),5.5,col,.9);
+ }
+ for(let i=0;i<16;i++){
+   const j=Math.floor(i/4),col=cs[j],q=stagger(a,i,16,.73),z=stagger(b,i,16,.73);
+   groupDot(p1[i],j,col,1-.23*a);
+   routed(p1[i],p2[i],q,col,(i%4-1.5)*54,dashes[j],.52);
+   if(q>.99)groupDot(p2[i],j,col,1-.22*b);
+   if(z&&last<.998)stream(c,p2[i],p3[i],z,col,(i%4-1.5)*35,6,1-last);
+ }
+ // After encoding, each entire block leads to one inner-code block.
+ ys.forEach(y=>arrow(c,[xs[1]+112,y],[xs[2]-112,y],MUTED,2.2,.77*last));
  // Within each block, a small code introduces additional coordinates and local checks.
  for(let j=0;j<4;j++){let y=ys[j],p=Array.from({length:5},(_,i)=>[xs[2]-77+i*38.5,y]);for(let i=0;i<4;i++)sweep(c,p[i],p[i+1],stagger(last,i,4,.8),TEAL,2.5,last);p.forEach((q,i)=>badgeDot(c,q,7,i===j?AMBER:TEAL,last));}
- panelLabel(c,L("Good qLDPC code","Bon code qLDPC"),"",xs[0],222);panelLabel(c,L("Expander redistribution","Redistribution par expanseur"),"",xs[1],222,a);panelLabel(c,L("Random inner codes","Codes internes aléatoires"),"",xs[2],222,b);
- arrow(c,[371,615],[593,615],MUTED,2.4,a);arrow(c,[845,615],[1069,615],MUTED,2.4,b);center(c,L("Amplify distance","Amplifier la distance"),482,654,22,MUTED,"sans",a);center(c,L("Encode each block","Encoder chaque bloc"),958,654,22,MUTED,"sans",b);
+ panelLabel(c,L("Good qLDPC code","Bon code qLDPC"),"",xs[0],218);panelLabel(c,L("Expander redistribution","Redistribution par expanseur"),"",xs[1],218,a);panelLabel(c,L("Random inner codes","Codes internes aléatoires"),"",xs[2],218,b);
+ arrow(c,[371,630],[593,630],MUTED,2.4,a);arrow(c,[845,630],[1069,630],MUTED,2.4,b);center(c,L("Amplify distance","Amplifier la distance"),482,668,22,MUTED,"sans",a);center(c,L("Encode each block","Encoder chaque bloc"),958,668,22,MUTED,"sans",b);
  foot(c,L("The check weight may depend on ε, but not on n.","Le poids des contrôles peut dépendre de ε, mais pas de n."),L("Schematic: control low-weight stabilizers via amplification, then concatenate random small codes.","Schéma : contrôler les stabilisateurs de petit poids, puis concaténer des codes aléatoires."));
 }
 function atelierLocality(c,t){
@@ -969,10 +1025,10 @@ function reviewCover(c,t){
   text(c,"Akshay A.",86,583,29,TEAL,"left","serif");
   text(c,L("16 January 2027","16 janvier 2027"),86,621,22,MUTED);
   rule(c,86,1354,694);
-  brand(c,"waterloo",86,725,430,51.56);
-  rect(c,624,723,144,55,"#173850");
-  brand(c,"uqam",639,732,114,37.6);
-  brand(c,"mef",1104,699,250,102.65);
+  brand(c,"waterloo",86,725.3,420,50.36);
+  rect(c,642,721.5,156,58,"#173850");
+  brand(c,"uqam",657,729.73,126,41.54);
+  brand(c,"mef",1062,717.24,162,66.52);
 }
 function reviewEncoding(c,t){
   // First substantive slide: repetition code, then the original quantum-encoding animation.
@@ -1002,7 +1058,7 @@ function reviewCut(c,t){
     const x=xs[i];
     center(c,"S",x-185,382,27,TEAL,"serif",cut);
     ln(c,[x-168,373],[x-151,373],TEAL,1.8,cut);
-    center(c,String(DATA[key].cut)+" "+L("crossing edges","arêtes traversantes"),x,552,27,AMBER,"sans",cut);
+    center(c,String(DATA[key].cut)+" "+L("crossing edges","arêtes traversantes"),x,552,22,AMBER,"sans",cut);
   }
   rule(c,240,1200,580,.65*cut);
   tex(c,"exp_ratio",560,633,39,TEAL,q);
@@ -1019,19 +1075,19 @@ function reviewSpectrum(c,t){
   center(c,L("f: eigenvector   ·   λ: eigenvalue","f : vecteur propre   ·   λ : valeur propre"),1010,235,19,MUTED,"sans");
   const x0=340,x1=1275,xx=v=>mix(x0,x1,v);
   function row(key,y,name){
-    center(c,name,174,y-48,24,MUTED,"sans");
+    center(c,name,174,y-53,24,INK,"sans");
     const vals=DATA[key].lazy_eigenvalues,second=vals.at(-2);
     ln(c,[x0,y],[x1,y],RULE,2);
     for(const v of [0,.25,.5,.75,1]){ln(c,[xx(v),y-6],[xx(v),y+7],MUTED,1.4);center(c,v.toFixed(v===0||v===1?0:2),xx(v),y+25,17,MUTED,"sans")}
     const counts={};vals.slice(0,-1).forEach((v,i)=>{let group=v.toFixed(4),h=counts[group]||0;counts[group]=h+1;const a=stagger(show,i,vals.length,.74);circle(c,[mix(x1,xx(v),a),y-16-9*h],5.4,BLUE,null,1,a)});
-    badgeDot(c,[x1,y-16],8,TEAL);let x=xx(second);
+    diamondDot(c,[x1,y-16],9,TEAL);let x=xx(second);
     sweep(c,[x1,y-76],[x,y-76],gap,AMBER,3.4);ln(c,[x,y-83],[x,y-69],AMBER,2,gap);ln(c,[x1,y-83],[x1,y-69],AMBER,2,gap);
     tex(c,"gap",x1-108,y-91,27,AMBER,gap,"right");text(c,"= "+(1-second).toFixed(3),x1,y-91,24,AMBER,"right","serif","400",gap);
-    if(mode>0){[0,1,3,7].forEach((k,j)=>{let h=43*Math.pow(second,k),x=100+40*j;rect(c,x,y+5-h,21,h,j===0?BLUE:TEAL,null,1,.83*mode);center(c,String(k),x+10,y+26,14,MUTED,"sans",mode)})}
+    if(mode>0){[0,1,3,7].forEach((k,j)=>{let h=43*Math.pow(second,k),x=100+40*j;rect(c,x,y+5-h,21,h,j===0?BLUE:TEAL,null,1,.83*mode);center(c,String(k),x+10,y+26,17,MUTED,"sans",mode)});center(c,L("walk steps k","pas de marche k"),174,y+53,17,MUTED,"sans",mode)}
   }
   row("weak",365,L("Local","Local"));row("strong",570,L("Long-range","Longue portée"));
-  badgeDot(c,[242,660],7,TEAL);text(c,L("constant mode (λ = 1)","mode constant (λ = 1)"),264,667,20,MUTED);
-  badgeDot(c,[735,660],6,BLUE);text(c,L("remaining eigenvalues","autres valeurs propres"),756,667,20,MUTED);
+  diamondDot(c,[242,660],9,TEAL);text(c,L("constant mode (λ = 1)","mode constant (λ = 1)"),264,667,22,MUTED);
+  badgeDot(c,[735,660],6,BLUE);text(c,L("remaining eigenvalues","autres valeurs propres"),756,667,22,MUTED);
   foot(c,L("The gap 1 − λ₂ measures how quickly nonconstant modes decay.","L'écart 1 − λ₂ mesure la vitesse de décroissance des modes non constants."),L("The lazy walk has nonnegative eigenvalues; a larger gap gives faster mixing.","La marche paresseuse a des valeurs propres positives ou nulles ; un grand écart accélère le mélange."));
 }
 function reviewHessian(c,t){
@@ -1065,9 +1121,9 @@ function reviewInertia(c,t){
   ln(c,[xx(.5),247],[xx(.5)+20,247],AMBER,1.6);
   tex(c,"half",xx(.5)+40,254,34,AMBER);
   ln(c,[xx(0),410],[xx(0),500],AMBER,2.5,z);
-  values.forEach((v,i)=>{let p=[xx(v),299-24*stack[i]],q=[xx(v-.5*s),481-24*stack[i]];badgeDot(c,p,8,v>.5?AMBER:TEAL);if(s>0&&s<1)ln(c,[p[0],p[1]+10],q,FAINT,1.3,.5*s,[5,6]);badgeDot(c,q,8,v-.5*s>1e-7?AMBER:TEAL,.98)});
+  values.forEach((v,i)=>{let p=[xx(v),299-24*stack[i]],q=[xx(v-.5*s),481-24*stack[i]];if(v>.5)diamondDot(c,p,9,AMBER);else badgeDot(c,p,8,TEAL);if(s>0&&s<1)ln(c,[p[0],p[1]+10],q,FAINT,1.3,.5*s,[5,6]);if(v-.5*s>1e-7)diamondDot(c,q,9,AMBER,.98);else badgeDot(c,q,8,TEAL,.98)});
   tex(c,"shift",166,430,33,MUTED,s);tex(c,"shift_ev",165,468,26,MUTED,s);
-  center(c,L("One strictly positive","Une valeur strictement positive"),1085,400,22,AMBER,"serif",z);
+  center(c,L("One strictly positive","Une valeur strictement positive"),1035,394,23,AMBER,"sans",z);
   tex(c,"inertia",736,584,40,TEAL,z);
   tex(c,"p_nonlazy",323,651,32,TEAL,z);tex(c,"shift_weights",720,651,37,TEAL,z);
   center(c,L("same positive inertia","même inertie positive"),1045,643,21,MUTED,"sans",z);
@@ -1284,16 +1340,16 @@ function transformCut(c,t){
  clear(c);head(c,L("Graph expansion","Expansion des graphes"),L("How hard is it to split a graph?","Est-il difficile de séparer un graphe ?"),L("24 vertices, 36 edges and degree three in both graphs","24 sommets, 36 arêtes et degré trois dans les deux graphes"));
  const cut=move(t,.10,.85),phase=clamp((t-.95)/5.4)*switchPairs.length,k=Math.floor(phase),u=phase-k,idx=Math.min(k,switchPairs.length),current=rewiredGraphs[idx],next=rewiredGraphs[Math.min(idx+1,switchPairs.length)],q=move(t,6.6,9.0);
  function network(cx,edges,nextEdges=null){
-   const cy=368,r=140,ps=positions(cx,cy,r);
+   const cy=373,r=137,ps=positions(cx,cy,r);
    for(let side=0;side<2;side++){let a=side===0?Math.PI/2:-Math.PI/2;poly(c,arcPts(cx,cy,r+22,a,a+Math.PI,40),side===0?TEAL:BLUE,null,1,.12*cut)}
    ln(c,[cx,cy-r-24],[cx,cy+r+24],MUTED,1.8,.8*cut,[7,6]);
    const nextIds=new Set(nextEdges?.map(edgeID)||edges.map(edgeID)),oldIds=new Set(edges.map(edgeID)),p=ease(u);
    edges.forEach(e=>{let [a,b]=e,active=!nextIds.has(edgeID(e)),alpha=active?1-p:1;ln(c,ps[a],ps[b],FAINT,2,.84*alpha);if(split(a,b))ln(c,ps[a],ps[b],AMBER,3.3,alpha*cut)});
    if(nextEdges)nextEdges.filter(e=>!oldIds.has(edgeID(e))).forEach(([a,b])=>{ln(c,ps[a],ps[b],split(a,b)?AMBER:TEAL,3.1,.95*p*cut)});
-   ps.forEach((v,i)=>badgeDot(c,v,7,i<N/2?TEAL:BLUE,.96));
-   center(c,"S",cx-190,375,27,TEAL,"serif",cut);ln(c,[cx-174,368],[cx-154,368],TEAL,1.8,cut);
+   ps.forEach((v,i)=>{if(i<N/2)badgeDot(c,v,7,TEAL,.96);else outsideDot(c,v,6.8,.96)});
+   center(c,"S",cx-190,380,27,TEAL,"serif",cut);ln(c,[cx-174,373],[cx-154,373],TEAL,1.8,cut);
    const crossCount=edges.filter(([a,b])=>split(a,b)).length;
-   center(c,String(crossCount)+" "+L("crossing edges","arêtes traversantes"),cx,553,27,AMBER,"sans",cut);
+   center(c,String(crossCount)+" "+L("crossing edges","arêtes traversantes"),cx,552,22,AMBER,"sans",cut);
  }
  panelLabel(c,L("Local connections","Connexions locales"),"",400,205);
  panelLabel(c,idx===switchPairs.length?L("Long-range connections","Connexions à longue portée"):L("Change the connections","Modifions les connexions"),"",1040,205);
@@ -1310,22 +1366,22 @@ function transformWalk(c,t){
  const phase= t<=3.9?move(t,.35,3.65):t<=7.0?1+9*move(t,4.0,6.8):10+22*move(t,7.15,11.1);
  const k=Math.min(32,Math.floor(phase+1e-9)),z=phase-k,blend=smooth(clamp(z));
  for(const [i,key] of ["weak","strong"].entries()){
-   const cx=i?1050:390,cy=367,r=135,g=DATA[key],g0=g.hist[k],g1=g.hist[Math.min(32,k+1)],p=g0.p.map((v,j)=>mix(v,g1.p[j],blend)),ps=positions(cx,cy,r),tv=mix(g0.tv,g1.tv,blend);
+   const cx=i?1050:390,cy=369,r=130,g=DATA[key],g0=g.hist[k],g1=g.hist[Math.min(32,k+1)],p=g0.p.map((v,j)=>mix(v,g1.p[j],blend)),ps=positions(cx,cy,r),tv=mix(g0.tv,g1.tv,blend);
    panelLabel(c,i?L("Long-range connections","Connexions à longue portée"):L("Local connections","Connexions locales"),"",cx,209);
    g.edges.forEach(([a,b])=>{ln(c,ps[a],ps[b],FAINT,1.45,.78);
      if(z>.01&&z<.99)for(const [v,w] of [[a,b],[b,a]]){let mass=g0.p[v]/6;if(mass>0.0015)circle(c,lerp(ps[v],ps[w],z),Math.max(1.75,8.5*Math.sqrt(mass)),TEAL,null,1,.76*Math.sin(Math.PI*z));}
    });
    ps.forEach((pt,j)=>{circle(c,pt,4.2,PAPER,FAINT,1.25);const R=43*Math.sqrt(Math.max(0,p[j]));if(R>.12)circle(c,pt,R,TEAL,null,1,.82);if(j===5)ring(c,pt,Math.max(12,R+6),1,AMBER,1.7,.87)});
    const x0=cx-218,x1=cx+218,y0=655,y1=576,X=s=>mix(x0,x1,s/32),Y=v=>mix(y0,y1,v);
-   rule(c,x0,x1,529,.7);text(c,L("Distance to uniform","Distance à la loi uniforme"),x0,552,20,MUTED);
-   text(c,tv.toFixed(3),x1,552,25,i?TEAL:BLUE,"right","sans","600"); 
-   ln(c,[x0,y0],[x1,y0],MUTED,1.5);ln(c,[x0,y0],[x0,y1],MUTED,1.3);text(c,"1",x0-10,y1+5,15,MUTED,"right");text(c,"0",x0-10,y0+5,15,MUTED,"right");
+   rule(c,x0,x1,524,.7);text(c,L("Distance to uniform","Distance à la loi uniforme"),x0,550,22,MUTED);
+   text(c,tv.toFixed(3),x1,550,27,i?TEAL:BLUE,"right","sans","600"); 
+   ln(c,[x0,y0],[x1,y0],MUTED,1.5);ln(c,[x0,y0],[x0,y1],MUTED,1.3);text(c,"1",x0-12,y1+5,18,MUTED,"right");text(c,"0",x0-12,y0+5,18,MUTED,"right");
    // A time series of exact total-variation distances, with interpolation solely for motion.
    const pts=g.hist.slice(0,k+1).map((h,j)=>[X(j),Y(h.tv)]);
    if(z>.001)pts.push([X(phase),Y(tv)]);
    if(pts.length>1)drawTrace(c,pts,1,i?TEAL:BLUE,3.0,1);
    const end=pts.at(-1);badgeDot(c,end,5,i?TEAL:BLUE);
-   center(c,"0",x0,679,17,MUTED,"sans");center(c,"32",x1,679,17,MUTED,"sans");
+   center(c,"0",x0,681,19,MUTED,"sans");center(c,"32",x1,681,19,MUTED,"sans");
  }
  center(c,L("Step ","Étape ")+k+" / 32",720,625,24,TEAL,"sans");
  foot(c,L("The better-connected graph mixes faster.","La marche converge plus vite sur le graphe mieux connecté."),L("Disk area is proportional to computed probability. The curves track total variation distance.","L'aire des disques est proportionnelle à la probabilité calculée. Courbes : distance en variation totale."));
@@ -1425,7 +1481,7 @@ function transformTrickle(c,t){
  for(let j=0;j<5;j++){
    tex(c,"t"+(j+1),xs[j],217,31,INK);
    if(cond[j]>.005)center(c,L("Fixed","Fixé"),xs[j],248,18,AMBER,"sans",cond[j]);
-   if(j<4)for(let k=0;k<3;k++)for(let l=0;l<3;l++)if(Math.abs(k-l)<=1){const a=ea.get(j+":"+k+":"+l)||0;ln(c,[xs[j],ys[k]],[xs[j+1],ys[l]],a>.001?TEAL:FAINT,1.6+.9*a,.16+.52*a)}
+   if(j<4)for(let k=0;k<3;k++)for(let l=0;l<3;l++)if(Math.abs(k-l)<=1){const a=ea.get(j+":"+k+":"+l)||0;ln(c,[xs[j],ys[k]],[xs[j+1],ys[l]],a>.001?TEAL:FAINT,1.6+.9*a,.12+.55*a)}
  }
  // A single valid maximal face remains identifiable while other choices return.
  for(let j=0;j<4;j++)ln(c,[xs[j],ys[pick[j]]],[xs[j+1],ys[pick[j+1]]],TEAL,3.5,.75*(1-.55*r2));
@@ -1434,7 +1490,7 @@ function transformTrickle(c,t){
  rect(c,lo,255,hi-lo,211,null,TEAL,2,top*.86);
  center(c,L("Free positions","Positions libres"),(lo+hi)/2,497,21,TEAL,"sans",top);
  const stages=[{x:275,z:top,txt:L("Top link (two free positions)","Lien supérieur (deux positions libres)")},{x:720,z:r1,txt:L("Larger link","Lien plus grand")},{x:1165,z:r2,txt:L("Whole complex","Complexe entier")}];
- stages.forEach(({x,z,txt},i)=>{tex(c,"bound",x,587,45,TEAL,z);center(c,txt,x,638,20,INK,"sans",z);if(i<2)arrow(c,[x+126,575],[stages[i+1].x-126,575],MUTED,2.4,stages[i+1].z)});
+ stages.forEach(({x,z,txt},i)=>{tex(c,"bound",x,587,45,TEAL,z);center(c,txt,x,638,22,INK,"sans",z);if(i<2)arrow(c,[x+126,575],[stages[i+1].x-126,575],MUTED,2.4,stages[i+1].z)});
  source(c,"Leake, Lindberg & Oveis Gharan (2025), Thm. 1.4");
  foot(c,L("The half bound survives every step of trickle-down.","Le théorème trickle-down conserve la borne ½ à chaque étape."),L("Connected partite top-link path complexes; non-lazy weighted link walks. Schematic.","Complexes de chemins multipartites connexes au niveau des liens supérieurs ; marches non paresseuses. Schéma."));
 }
